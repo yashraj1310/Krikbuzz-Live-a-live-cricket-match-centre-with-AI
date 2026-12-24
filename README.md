@@ -18,6 +18,7 @@
 | **G1 — Multi-Instance Scaling**    | Redis Pub/Sub cross-instance WS broadcast + single-leader `demo` simulator lock                                                                                                                     | Implemented & Tested | `tests/realtime-phase5.test.ts`, `docker-compose.yml` (`--profile cluster`)                  |
 | **G2 — AI Innings Summary**        | Auto-generated 3 grounded highlights when an innings completes                                                                                                                                      | Implemented & Tested | `tests/ai-phase7.test.ts`                                                                    |
 | **Bonus — Push, PWA & Voice**      | Web Push notifications on wickets (`web-push`), offline IndexedDB scorecard + `sw.js`, Voice Ask the Match (Web Speech API)                                                                         | Implemented & Tested | `tests/bonus-phase9.test.ts`, `e2e/krikbuzz.spec.ts`                                         |
+| **Engineering & Tests**            | Route code splitting (`React.lazy`), root `ErrorBoundary`, `README`, `ARCHITECTURE`, `TESTING`, [docs/ACCIOJOB_VERIFICATION.md](docs/ACCIOJOB_VERIFICATION.md)                                      | Implemented & Tested | `12` Vitest files (`42` tests) + Playwright Chromium E2E                                     |
 
 ---
 
@@ -117,14 +118,14 @@ All `/api/*` endpoints are also mirrored under `/api/v1/*` via Fastify URL rewri
 
 ## Testing Quick Reference
 
-See [TESTING.md](TESTING.md) for complete details. Core checks:
+See [TESTING.md](TESTING.md) and [docs/ACCIOJOB_VERIFICATION.md](docs/ACCIOJOB_VERIFICATION.md) for complete requirement traceability and verification details. Core checks:
 
 ```powershell
 npm run format:check
 npm run build
 npm run typecheck
 npm run lint
-npm test          # 11 Vitest suites (auth, security, cricket engine, 50-client WS benchmark, AI guardrails)
+npm test          # 12 Vitest suites (42 tests: engine units, auth, OWASP security, 50-client WS benchmark, AI guardrails)
 npm run test:e2e  # Playwright headless Chromium end-to-end journey
 ```
 
@@ -142,6 +143,4 @@ npm run test:e2e  # Playwright headless Chromium end-to-end journey
 
 ## Milestone Development Log
 
-- **Day 1 (Dec 24):** Repository audit, production `trustProxy` hardening, complete documentation (`README.md`, `ARCHITECTURE.md`, `TESTING.md`), secret scan verification, and initial structured commits pushed to GitHub `main`.
-- **Day 2 (Dec 25):** Planned route-level code splitting & Vite bundle optimization (`< 500 kB` chunk target), expanded cricket scoring & multi-format unit test coverage, and browser incognito PWA resilience checks.
-- **Day 3 (Dec 26–27):** Planned production Render single-origin verification (`SERVE_WEB_DIST=true`), OAuth/LLM secret rotation checklist, live incognito walkthrough verification, and final submission audit.
+- **Day 1 (Dec 24):** Repository audit, CI fix (`--requirepass` Redis + `permissions: contents: read`), Render TLS/CORS auto-wiring, route-level `React.lazy` bundle splitting (`296.13 kB` main chunk), root `ErrorBoundary`, zero-401 session hint cookie, decoupled dashboard filters, stale-request guards, multi-format cricket unit suite (`12` Vitest files / `42` tests), Playwright E2E + production `Dockerfile` verification, and [docs/ACCIOJOB_VERIFICATION.md](docs/ACCIOJOB_VERIFICATION.md).
