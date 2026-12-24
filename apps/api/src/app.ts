@@ -129,8 +129,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<BuiltApp>
   });
 
   const allowedOrigins = new Set(
-    env.CORS_ORIGIN.split(',')
-      .map((origin) => origin.trim())
+    [...env.CORS_ORIGIN.split(','), ...(env.RENDER_EXTERNAL_URL ? [env.RENDER_EXTERNAL_URL] : [])]
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
       .filter((origin) => origin.length > 0),
   );
 

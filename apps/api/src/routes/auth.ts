@@ -36,6 +36,7 @@ import { checkSlidingWindowRateLimit } from '../lib/rateLimit.js';
 import { recordSecurityAudit, type SessionService } from '../services/securityService.js';
 
 export const REFRESH_COOKIE_NAME = 'krikbuzz_rt';
+export const SESSION_HINT_COOKIE_NAME = 'krikbuzz_has_session';
 
 export interface AuthRouteDeps {
   db: AppDatabase;
@@ -69,22 +70,58 @@ function toPublicUser(row: { id: string; email: string; name: string; role: stri
   };
 }
 
-export function setRefreshCookie(reply: FastifyReply, refreshToken: string, env: AppEnv): void {
+export function shouldUseSecureCookies(env: AppEnv, request?: FastifyRequest): boolean {
+  if (request) {
+    const proto = request.protocol;
+    const host = request.hostname.toLowerCase();
+    const isLocalHttp = proto === 'http' && (host === 'localhost' || host === '127.0.0.1');
+    if (isLocalHttp) return false;
+    if (proto === 'https') return true;
+  }
+  return (
+    env.NODE_ENV === 'production' &&
+    (env.RENDER_EXTERNAL_URL.startsWith('https://') ||
+      env.CORS_ORIGIN.split(',').some((o) => o.trim().startsWith('https://')))
+  );
+}
+
+export function setRefreshCookie(
+  reply: FastifyReply,
+  refreshToken: string,
+  env: AppEnv,
+  request?: FastifyRequest,
+): void {
+  const secure = shouldUseSecureCookies(env, request);
+  const maxAge = env.REFRESH_TOKEN_TTL_DAYS * 86_400;
   reply.setCookie(REFRESH_COOKIE_NAME, refreshToken, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    secure,
     path: '/api/auth',
-    maxAge: env.REFRESH_TOKEN_TTL_DAYS * 86_400,
+    maxAge,
+  });
+  reply.setCookie(SESSION_HINT_COOKIE_NAME, '1', {
+    httpOnly: false,
+    sameSite: 'lax',
+    secure,
+    path: '/',
+    maxAge,
   });
 }
 
-function clearRefreshCookie(reply: FastifyReply, env: AppEnv): void {
+function clearRefreshCookie(reply: FastifyReply, env: AppEnv, request?: FastifyRequest): void {
+  const secure = shouldUseSecureCookies(env, request);
   reply.clearCookie(REFRESH_COOKIE_NAME, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    secure,
     path: '/api/auth',
+  });
+  reply.clearCookie(SESSION_HINT_COOKIE_NAME, {
+    httpOnly: false,
+    sameSite: 'lax',
+    secure,
+    path: '/',
   });
 }
 
@@ -163,7 +200,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
           userAgent: request.headers['user-agent'],
         });
 
-        setRefreshCookie(reply, session.refreshToken, deps.env);
+        setRefreshCookie(reply, session.refreshToken, deps.env, request);
 
         const payload: AuthResponse = { token: session.accessToken, user: publicUser };
         return reply.status(201).send(payload);
@@ -245,7 +282,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
         metadata: { sessionId: session.sessionId },
       });
 
-      setRefreshCookie(reply, session.refreshToken, deps.env);
+      setRefreshCookie(reply, session.refreshToken, deps.env, request);
 
       const payload: AuthResponse = { token: session.accessToken, user: publicUser };
       return reply.status(200).send(payload);
@@ -265,13 +302,13 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
           request.ip,
           request.headers['user-agent'],
         );
-        setRefreshCookie(reply, rotated.refreshToken, deps.env);
+        setRefreshCookie(reply, rotated.refreshToken, deps.env, request);
         return reply.status(200).send({
           token: rotated.accessToken,
           user: rotated.user,
         });
       } catch (err) {
-        clearRefreshCookie(reply, deps.env);
+        clearRefreshCookie(reply, deps.env, request);
         throw err;
       }
     });
@@ -289,7 +326,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
         userAgent: request.headers['user-agent'],
       });
 
-      clearRefreshCookie(reply, deps.env);
+      clearRefreshCookie(reply, deps.env, request);
       return reply.status(200).send({ loggedOut: true });
     });
 
@@ -309,7 +346,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
           request.headers['user-agent'],
         );
 
-        clearRefreshCookie(reply, deps.env);
+        clearRefreshCookie(reply, deps.env, request);
         return reply.status(200).send({ revokedCount });
       },
     );
@@ -619,7 +656,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
         );
 
         await deps.db.delete(users).where(eq(users.id, authUser.id));
-        clearRefreshCookie(reply, deps.env);
+        clearRefreshCookie(reply, deps.env, request);
 
         return reply.status(200).send({ deleted: true });
       },

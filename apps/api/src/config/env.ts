@@ -11,6 +11,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   CORS_ORIGIN: z.string().min(1).default('http://localhost:5173'),
+  RENDER_EXTERNAL_URL: z.string().optional().default(''),
 
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   REDIS_URL: z.string().min(1, 'REDIS_URL is required'),
@@ -54,7 +55,22 @@ const envSchema = z.object({
 export type AppEnv = z.infer<typeof envSchema>;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
-  const parsed = envSchema.safeParse(source);
+  const externalUrl = (source.RENDER_EXTERNAL_URL ?? '').trim().replace(/\/+$/, '');
+  const normalizedSource: NodeJS.ProcessEnv = {
+    ...source,
+    CORS_ORIGIN:
+      source.CORS_ORIGIN && source.CORS_ORIGIN.trim().length > 0
+        ? source.CORS_ORIGIN
+        : externalUrl || 'http://localhost:5173',
+    GOOGLE_REDIRECT_URI:
+      source.GOOGLE_REDIRECT_URI && source.GOOGLE_REDIRECT_URI.trim().length > 0
+        ? source.GOOGLE_REDIRECT_URI
+        : externalUrl
+          ? `${externalUrl}/api/auth/google/callback`
+          : 'http://localhost:5173/api/auth/google/callback',
+  };
+
+  const parsed = envSchema.safeParse(normalizedSource);
   if (!parsed.success) {
     const issuePaths = parsed.error.issues.map(
       (issue) => `${issue.path.join('.')}: ${issue.message}`,

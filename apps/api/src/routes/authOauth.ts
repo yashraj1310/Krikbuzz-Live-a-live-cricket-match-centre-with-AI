@@ -6,7 +6,7 @@ import type { AppEnv } from '../config/env.js';
 import type { AppDatabase } from '../db/client.js';
 import { users } from '../db/schema.js';
 import { AppError } from '../lib/errors.js';
-import { setRefreshCookie } from './auth.js';
+import { setRefreshCookie, shouldUseSecureCookies } from './auth.js';
 import { recordSecurityAudit, type SessionService } from '../services/securityService.js';
 
 const OAUTH_STATE_COOKIE = 'krikbuzz_oauth';
@@ -137,7 +137,7 @@ export function createGoogleOAuthRoutes(deps: GoogleOAuthRouteDeps): FastifyPlug
       });
     });
 
-    fastify.get('/api/auth/google', async (_request, reply) => {
+    fastify.get('/api/auth/google', async (request, reply) => {
       if (!oauthClient.isConfigured()) {
         throw new AppError(
           503,
@@ -154,7 +154,7 @@ export function createGoogleOAuthRoutes(deps: GoogleOAuthRouteDeps): FastifyPlug
         signed: true,
         httpOnly: true,
         sameSite: 'lax',
-        secure: deps.env.NODE_ENV === 'production',
+        secure: shouldUseSecureCookies(deps.env, request),
         path: '/api/auth/google',
         maxAge: 600,
       });
@@ -174,7 +174,7 @@ export function createGoogleOAuthRoutes(deps: GoogleOAuthRouteDeps): FastifyPlug
         reply.clearCookie(OAUTH_STATE_COOKIE, {
           httpOnly: true,
           sameSite: 'lax',
-          secure: deps.env.NODE_ENV === 'production',
+          secure: shouldUseSecureCookies(deps.env, request),
           path: '/api/auth/google',
         });
 
@@ -308,10 +308,18 @@ export function createGoogleOAuthRoutes(deps: GoogleOAuthRouteDeps): FastifyPlug
           metadata: { sessionId: session.sessionId },
         });
 
-        setRefreshCookie(reply, session.refreshToken, deps.env);
+        setRefreshCookie(reply, session.refreshToken, deps.env, request);
 
         // Redirect cleanly to Main Dashboard without placing access tokens in URL query parameters
-        const firstOrigin = deps.env.CORS_ORIGIN.split(',')[0]?.trim() || 'http://localhost:5173';
+        const configuredOrigins = deps.env.CORS_ORIGIN.split(',')
+          .map((o) => o.trim().replace(/\/+$/, ''))
+          .filter(Boolean);
+        const renderExternal = deps.env.RENDER_EXTERNAL_URL.trim().replace(/\/+$/, '');
+        const firstOrigin =
+          renderExternal &&
+          (!configuredOrigins[0] || configuredOrigins[0] === 'http://localhost:5173')
+            ? renderExternal
+            : configuredOrigins[0] || 'http://localhost:5173';
         return reply.redirect(`${firstOrigin}/`);
       },
     );
