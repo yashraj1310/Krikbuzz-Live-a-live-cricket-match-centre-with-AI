@@ -35,7 +35,7 @@ jobs:
       JWT_SECRET: ci-only-secret-key-at-least-32-characters-long
       ADMIN_EMAIL: admin@krikbuzz.local
       ADMIN_PASSWORD: CiAdminStrongPassword123!
-      CORS_ORIGIN: http://localhost:4110
+      CORS_ORIGIN: http://localhost:5173,http://localhost:4110
       AI_PROVIDER: mock
 
     steps:
@@ -49,11 +49,13 @@ jobs:
         run: |
           docker run -d --name krikbuzz-ci-redis -p 127.0.0.1:6379:6379 redis:7.4-alpine redis-server --requirepass ci_redis_password_placeholder
           for i in $(seq 1 20); do
-            if REDISCLI_AUTH=ci_redis_password_placeholder docker exec krikbuzz-ci-redis redis-cli ping | grep -q PONG; then
+            if docker exec -e REDISCLI_AUTH=ci_redis_password_placeholder krikbuzz-ci-redis redis-cli ping | grep -q PONG; then
+              echo "Redis is ready"
               exit 0
             fi
             sleep 1
           done
+          docker logs krikbuzz-ci-redis || true
           echo "Redis failed to become ready"
           exit 1
 
