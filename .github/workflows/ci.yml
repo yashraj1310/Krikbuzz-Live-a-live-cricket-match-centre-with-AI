@@ -1,0 +1,62 @@
+name: Krikbuzz Live CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16.6-alpine
+        env:
+          POSTGRES_DB: krikbuzz
+          POSTGRES_USER: krikbuzz
+          POSTGRES_PASSWORD: ci_postgres_password_placeholder
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://krikbuzz:ci_postgres_password_placeholder@127.0.0.1:5432/krikbuzz
+      REDIS_URL: redis://127.0.0.1:6379
+      JWT_SECRET: ci-only-secret-key-at-least-32-characters-long
+      ADMIN_EMAIL: admin@krikbuzz.local
+      ADMIN_PASSWORD: CiAdminStrongPassword123!
+      CORS_ORIGIN: http://localhost:4110
+      AI_PROVIDER: mock
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run db:migrate
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high

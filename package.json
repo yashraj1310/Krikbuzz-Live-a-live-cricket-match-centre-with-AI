@@ -1,0 +1,43 @@
+{
+  "name": "krikbuzz-live",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Krikbuzz Live — Real-Time Cricket Match Centre With AI",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=11.0.0"
+  },
+  "scripts": {
+    "dev:api": "npm --workspace @krikbuzz/api run dev",
+    "dev:web": "npm --workspace @krikbuzz/web run dev",
+    "build": "npm --workspace @krikbuzz/shared run build && npm --workspace @krikbuzz/api run build && npm --workspace @krikbuzz/web run build",
+    "typecheck": "npm --workspace @krikbuzz/shared run typecheck && npm --workspace @krikbuzz/api run typecheck && npm --workspace @krikbuzz/web run typecheck && tsc -p tsconfig.tests.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:generate": "npm --workspace @krikbuzz/api run db:generate",
+    "db:migrate": "npm --workspace @krikbuzz/api run db:migrate",
+    "db:seed": "npm --workspace @krikbuzz/api run db:seed",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "infra:ps": "docker compose ps"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

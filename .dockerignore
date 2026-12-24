@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+.git
+.env
+.env.*
+!.env.example
+dist
+coverage
+playwright-report
+test-results
+e2e
+tests
+docs
+*.log
+.DS_Store
+Thumbs.db

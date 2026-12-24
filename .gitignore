@@ -1,0 +1,25 @@
+# Environment files (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+
+# Dependencies & caches
+node_modules/
+.npm/
+.turbo/
+.tsbuildinfo
+*.tsbuildinfo
+
+# Build & test outputs
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+.vite/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

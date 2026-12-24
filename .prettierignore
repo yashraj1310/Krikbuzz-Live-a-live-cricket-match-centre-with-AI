@@ -1,0 +1,8 @@
+dist/
+build/
+coverage/
+node_modules/
+.vite/
+package-lock.json
+docs/PRD.md
+apps/api/src/db/migrations/
