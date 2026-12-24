@@ -6,6 +6,7 @@ test.describe('Krikbuzz Live End-to-End Critical Journeys', () => {
     context,
   }) => {
     const consoleErrors: string[] = [];
+    const unexpectedRefresh401s: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         consoleErrors.push(msg.text());
@@ -13,6 +14,11 @@ test.describe('Krikbuzz Live End-to-End Critical Journeys', () => {
     });
     page.on('pageerror', (err) => {
       consoleErrors.push(err.message);
+    });
+    page.on('response', (res) => {
+      if (res.status() === 401 && res.url().includes('/api/auth/refresh')) {
+        unexpectedRefresh401s.push(res.url());
+      }
     });
 
     const uniqueSuffix = Date.now();
@@ -40,6 +46,7 @@ test.describe('Krikbuzz Live End-to-End Critical Journeys', () => {
     if (!isDarkAfterReload) {
       await page.getByRole('button', { name: /Switch to dark mode/i }).click();
     }
+    expect(unexpectedRefresh401s).toEqual([]);
 
     // 2. Fan Signup -> Lands cleanly on Main Dashboard (/) -> HttpOnly cookie persists reload
     await page.goto('/signup');
@@ -83,12 +90,25 @@ test.describe('Krikbuzz Live End-to-End Critical Journeys', () => {
     await page.getByRole('tab', { name: 'Scorecard' }).click();
     await expect(page.getByRole('columnheader', { name: 'Batter' }).first()).toBeVisible();
 
-    // 4. Predictions tab -> submit over bucket
+    // 4. Predictions tab -> submit over bucket (tolerate 1s over-boundary race once cleanly)
     await page.getByRole('tab', { name: 'Predict' }).click();
     const bucketBtn = page.getByRole('button', { name: /6 – 10 Runs/i });
-    await expect(bucketBtn).toBeEnabled();
-    await bucketBtn.click();
-    await expect(page.getByText(/Your prediction for Innings/i)).toBeVisible();
+    const confirmedPrediction = page.getByText(/Your prediction for Innings/i);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await expect(bucketBtn).toBeEnabled();
+      const predResponsePromise = page.waitForResponse(
+        (res) =>
+          res.url().includes('/api/matches/demo/predictions') && res.request().method() === 'POST',
+      );
+      await bucketBtn.click();
+      const predRes = await predResponsePromise;
+      if (predRes.status() === 201) {
+        break;
+      }
+      // If continuous 1s demo simulator bowled ball 1 of that over in-flight (409), retry cleanly on next open over
+      await expect(page.getByText(/Open: Inn/i)).toBeVisible();
+    }
+    await expect(confirmedPrediction).toBeVisible();
 
     // 5. Chat tab -> normal send + HTTP 422 moderation block
     const safeChatMsg = `What a crisp cover drive ${uniqueSuffix}!`;

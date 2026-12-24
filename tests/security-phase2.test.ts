@@ -113,6 +113,7 @@ describe('Phase 2 Security Hardening: Sessions, Reuse Detection, OAuth & Audit L
     const token1 = signupRes.json<{ token: string }>().token;
     const rt1 = extractCookieValue(signupRes.headers['set-cookie'], 'krikbuzz_rt');
     expect(rt1).toBeTruthy();
+    expect(extractCookieValue(signupRes.headers['set-cookie'], 'krikbuzz_has_session')).toBe('1');
 
     // Rotate refresh token via HttpOnly cookie -> succeeds and issues new refresh cookie + new access token
     const refreshRes = await built.app.inject({
@@ -174,6 +175,7 @@ describe('Phase 2 Security Hardening: Sessions, Reuse Detection, OAuth & Audit L
       headers: { authorization: `Bearer ${freshToken}` },
     });
     expect(logoutRes.statusCode).toBe(200);
+    expect(extractCookieValue(logoutRes.headers['set-cookie'], 'krikbuzz_has_session')).toBe('');
 
     const afterLogoutMe = await built.app.inject({
       method: 'GET',

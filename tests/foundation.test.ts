@@ -11,6 +11,19 @@ describe('Phase 1 Foundation & Infrastructure Verification', () => {
     expect(env.DEMO_OVERS_PER_INNINGS).toBe(5);
     expect(env.DEMO_BALL_INTERVAL_MS).toBeLessThanOrEqual(3000);
     expect(env.JWT_SECRET.length).toBeGreaterThanOrEqual(32);
+
+    const renderNormalized = loadEnv({
+      DATABASE_URL: env.DATABASE_URL,
+      REDIS_URL: env.REDIS_URL,
+      JWT_SECRET: env.JWT_SECRET,
+      ADMIN_EMAIL: env.ADMIN_EMAIL,
+      ADMIN_PASSWORD: env.ADMIN_PASSWORD,
+      RENDER_EXTERNAL_URL: 'https://krikbuzz-live-web.onrender.com/',
+    });
+    expect(renderNormalized.CORS_ORIGIN).toBe('https://krikbuzz-live-web.onrender.com');
+    expect(renderNormalized.GOOGLE_REDIRECT_URI).toBe(
+      'https://krikbuzz-live-web.onrender.com/api/auth/google/callback',
+    );
   });
 
   it('exposes multi-format cricket constants and prediction buckets', () => {
