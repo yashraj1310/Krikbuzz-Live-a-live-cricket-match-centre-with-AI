@@ -62,8 +62,10 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
   const scorecardTimerRef = useRef<number | null>(null);
   const attemptRef = useRef<number>(0);
   const unmountedRef = useRef<boolean>(false);
+  const hydrateSeqRef = useRef<number>(0);
 
   const hydrateFromServer = useCallback(async () => {
+    const reqId = ++hydrateSeqRef.current;
     setLoading(true);
     setError(null);
     try {
@@ -74,7 +76,7 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
         api.getSummaries(matchId),
       ]);
 
-      if (unmountedRef.current) return;
+      if (unmountedRef.current || reqId !== hydrateSeqRef.current) return;
 
       setScorecard(sc);
       setBalls(sc.recentBalls);
@@ -88,13 +90,13 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
       setLastSeq(maxSeq);
       setLastSyncedAt(new Date().toISOString());
     } catch (err) {
-      if (unmountedRef.current) return;
+      if (unmountedRef.current || reqId !== hydrateSeqRef.current) return;
       setError(err instanceof Error ? err.message : 'Unable to load match data');
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         setConnectionState('offline');
       }
     } finally {
-      if (!unmountedRef.current) {
+      if (!unmountedRef.current && reqId === hydrateSeqRef.current) {
         setLoading(false);
       }
     }
@@ -126,12 +128,13 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
       if (scorecardTimerRef.current !== null) {
         window.clearTimeout(scorecardTimerRef.current);
       }
+      const syncMatchId = matchId;
       scorecardTimerRef.current = window.setTimeout(() => {
         scorecardTimerRef.current = null;
         void api
-          .getMatchScorecard(matchId)
+          .getMatchScorecard(syncMatchId)
           .then((fresh) => {
-            if (!unmountedRef.current) {
+            if (!unmountedRef.current && fresh.match.id === syncMatchId) {
               setScorecard(fresh);
             }
           })
@@ -219,6 +222,7 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
                 ...prev.match,
                 cycleNumber: frame.cycleNumber,
                 currentInnings: frame.innings,
+                currentOver: frame.over,
                 lastSeq: frame.seq,
                 scoreboard: currentSb
                   ? {

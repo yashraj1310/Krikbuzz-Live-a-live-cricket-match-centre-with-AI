@@ -101,6 +101,10 @@ export function PredictionsPanel({
   }, [loadMyPredictions, match.cycleNumber, match.currentInnings, match.currentOver]);
 
   const target = match.nextPredictableTarget;
+
+  useEffect(() => {
+    setError((prev) => (prev && /locked because the over has started/i.test(prev) ? null : prev));
+  }, [target?.innings, target?.over]);
   const currentCyclePredictions = predictions.filter((p) => p.cycleNumber === match.cycleNumber);
   const existingForTarget = target
     ? currentCyclePredictions.find((p) => p.innings === target.innings && p.over === target.over)
@@ -125,6 +129,9 @@ export function PredictionsPanel({
       onPredictionUpdated?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to submit prediction.');
+      if (err instanceof ApiError && err.status === 409) {
+        onPredictionUpdated?.();
+      }
     } finally {
       setSubmitting(null);
     }

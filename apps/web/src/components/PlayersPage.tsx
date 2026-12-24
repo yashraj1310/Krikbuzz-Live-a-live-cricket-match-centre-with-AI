@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, GitCompareArrows, Search, ShieldCheck, Trophy, Users } from 'lucide-react';
 import {
   MATCH_FORMATS,
@@ -34,8 +34,10 @@ export function PlayersPage({ onOpenPlayer, onComparePlayers }: PlayersPageProps
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const reqSeqRef = useRef(0);
 
   const loadPlayers = useCallback(async () => {
+    const reqId = ++reqSeqRef.current;
     setLoading(true);
     setError(null);
     try {
@@ -47,12 +49,16 @@ export function PlayersPage({ onOpenPlayer, onComparePlayers }: PlayersPageProps
         sort,
         limit: 48,
       });
+      if (reqId !== reqSeqRef.current) return;
       setPlayers(res.players);
       setTotal(res.total);
     } catch (err) {
+      if (reqId !== reqSeqRef.current) return;
       setError(err instanceof Error ? err.message : 'Unable to load players');
     } finally {
-      setLoading(false);
+      if (reqId === reqSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, [q, teamId, role, format, sort]);
 

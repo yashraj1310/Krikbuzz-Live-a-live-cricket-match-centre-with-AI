@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -142,9 +142,12 @@ export function LandingPage({
   const [activity, setActivity] = useState<UserActivityDto | null>(null);
   const [followedTeam, setFollowedTeam] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [cachedOfflineNotice, setCachedOfflineNotice] = useState<string | null>(null);
+  const matchReqSeqRef = useRef(0);
+  const spotlightReqSeqRef = useRef(0);
 
   useEffect(() => {
     if (!user) {
@@ -188,34 +191,28 @@ export function LandingPage({
     };
   }, [token, user]);
 
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    setCachedOfflineNotice(null);
+  const loadMatches = useCallback(async (opts?: { silent?: boolean }) => {
+    const reqId = ++matchReqSeqRef.current;
+    const isSilent = Boolean(opts?.silent);
+    if (isSilent) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+      setError(null);
+      setCachedOfflineNotice(null);
+    }
+
     try {
-      const [matchRes, batRes, bowlRes] = await Promise.all([
-        api.listMatches(),
-        api
-          .searchPlayers({
-            sort: 'runs',
-            limit: 4,
-            ...(followedTeam ? { teamId: followedTeam } : {}),
-          })
-          .catch(() => ({ players: [], total: 0 })),
-        api
-          .searchPlayers({
-            sort: 'wickets',
-            limit: 4,
-            ...(followedTeam ? { teamId: followedTeam } : {}),
-          })
-          .catch(() => ({ players: [], total: 0 })),
-      ]);
+      const matchRes = await api.listMatches();
+      if (reqId !== matchReqSeqRef.current) return;
       setMatches(matchRes.matches);
-      setTopBatters(batRes.players);
-      setTopBowlers(bowlRes.players);
       setLastSyncedAt(new Date().toISOString());
+      setCachedOfflineNotice(null);
+      setError(null);
     } catch (err) {
+      if (reqId !== matchReqSeqRef.current) return;
       const cached = await listCachedScorecards();
+      if (reqId !== matchReqSeqRef.current) return;
       if (cached.length > 0) {
         setMatches(cached.map((entry) => entry.scorecard.match));
         const latestSync = cached
@@ -228,17 +225,63 @@ export function LandingPage({
             ? `Offline mode — Showing cached fixtures synced at ${new Date(latestSync).toLocaleTimeString()}.`
             : 'Offline mode — Showing cached fixtures from device storage.',
         );
-      } else {
+      } else if (!isSilent) {
         setError(err instanceof Error ? err.message : 'Unable to fetch dashboard data');
       }
     } finally {
-      setLoading(false);
+      if (reqId === matchReqSeqRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
-  }, [followedTeam]);
+  }, []);
+
+  const loadSpotlightPlayers = useCallback(async (teamFilter: string) => {
+    const reqId = ++spotlightReqSeqRef.current;
+    try {
+      const [batRes, bowlRes] = await Promise.all([
+        api
+          .searchPlayers({
+            sort: 'runs',
+            limit: 4,
+            ...(teamFilter ? { teamId: teamFilter } : {}),
+          })
+          .catch(() => ({ players: [], total: 0 })),
+        api
+          .searchPlayers({
+            sort: 'wickets',
+            limit: 4,
+            ...(teamFilter ? { teamId: teamFilter } : {}),
+          })
+          .catch(() => ({ players: [], total: 0 })),
+      ]);
+      if (reqId !== spotlightReqSeqRef.current) return;
+      setTopBatters(batRes.players);
+      setTopBowlers(bowlRes.players);
+    } catch {
+      // Keep existing spotlight stable if offline
+    }
+  }, []);
+
+  const loadDashboard = useCallback(async () => {
+    await Promise.all([loadMatches(), loadSpotlightPlayers(followedTeam)]);
+  }, [followedTeam, loadMatches, loadSpotlightPlayers]);
 
   useEffect(() => {
-    void loadDashboard();
-  }, [loadDashboard]);
+    void loadMatches();
+    const timer = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+      void loadMatches({ silent: true });
+    }, 5000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [loadMatches]);
+
+  useEffect(() => {
+    void loadSpotlightPlayers(followedTeam);
+  }, [followedTeam, loadSpotlightPlayers]);
 
   const demoMatch = matches.find((m) => m.isContinuousDemo) ?? null;
   const customMatches = matches.filter((m) => !m.isContinuousDemo);
@@ -310,7 +353,7 @@ export function LandingPage({
               onClick={() => void loadDashboard()}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading || refreshing ? 'animate-spin' : ''}`} />
               Refresh
             </button>
           </div>

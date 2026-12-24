@@ -1,17 +1,42 @@
-import { useCallback, useEffect, useState } from 'react';
-import { AccountSecurityPage } from './components/AccountSecurityPage';
-import { AdminDashboard } from './components/AdminDashboard';
-import { AuthPage } from './components/AuthPages';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandingPage } from './components/LandingPage';
-import { MatchCentrePage } from './components/MatchCentrePage';
 import { Navbar } from './components/Navbar';
-import { PlayerComparePage } from './components/PlayerComparePage';
-import { PlayerProfilePage } from './components/PlayerProfilePage';
-import { PlayersPage } from './components/PlayersPage';
 import { PushToggleButton } from './components/PushToggleButton';
 import { VoiceAskControls } from './components/VoiceAskControls';
 import { useAuth } from './hooks/useAuth';
 import { useTheme } from './hooks/useTheme';
+
+const AuthPage = lazy(() =>
+  import('./components/AuthPages').then((m) => ({ default: m.AuthPage })),
+);
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })),
+);
+const AccountSecurityPage = lazy(() =>
+  import('./components/AccountSecurityPage').then((m) => ({ default: m.AccountSecurityPage })),
+);
+const PlayersPage = lazy(() =>
+  import('./components/PlayersPage').then((m) => ({ default: m.PlayersPage })),
+);
+const PlayerProfilePage = lazy(() =>
+  import('./components/PlayerProfilePage').then((m) => ({ default: m.PlayerProfilePage })),
+);
+const PlayerComparePage = lazy(() =>
+  import('./components/PlayerComparePage').then((m) => ({ default: m.PlayerComparePage })),
+);
+const MatchCentrePage = lazy(() =>
+  import('./components/MatchCentrePage').then((m) => ({ default: m.MatchCentrePage })),
+);
+
+function RouteSkeletonFallback() {
+  return (
+    <main className="mx-auto max-w-6xl space-y-4 px-4 py-8">
+      <div className="h-44 animate-pulse rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
+      <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
+    </main>
+  );
+}
 
 function readFullLocation(): string {
   return `${window.location.pathname || '/'}${window.location.search || ''}`;
@@ -98,81 +123,85 @@ export function App() {
         onLogout={handleLogout}
       />
 
-      {initializing ? (
-        <main className="mx-auto max-w-6xl px-4 py-10">
-          <div className="h-44 animate-pulse rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
-        </main>
-      ) : pathname === '/login' || pathname === '/signup' ? (
-        <AuthPage
-          mode={pathname === '/signup' ? 'signup' : 'login'}
-          onSubmitLogin={handleLogin}
-          onSubmitSignup={handleSignup}
-          onSwitchMode={(mode) => navigate(mode === 'signup' ? '/signup' : '/login')}
-          onBackToDashboard={() => navigate('/')}
-        />
-      ) : pathname === '/admin' ? (
-        <AdminDashboard token={token} user={user} onNavigate={navigate} />
-      ) : pathname === '/account' ? (
-        <AccountSecurityPage
-          token={token}
-          user={user}
-          onNavigate={navigate}
-          onLoggedOut={clearLocalSession}
-        />
-      ) : pathname === '/players' ? (
-        <PlayersPage
-          onOpenPlayer={(id) => navigate(`/players/${encodeURIComponent(id)}`)}
-          onComparePlayers={(ids) =>
-            navigate(`/compare?ids=${ids.map((id) => encodeURIComponent(id)).join(',')}`)
-          }
-        />
-      ) : playerId ? (
-        <PlayerProfilePage
-          playerId={playerId}
-          onBack={() => navigate('/players')}
-          onOpenMatch={(id) => navigate(`/match/${encodeURIComponent(id)}`)}
-          onCompareWith={(id) => navigate(`/compare?ids=${encodeURIComponent(id)}`)}
-        />
-      ) : pathname === '/compare' ? (
-        <PlayerComparePage
-          initialIds={compareIds}
-          onOpenPlayer={(id) => navigate(`/players/${encodeURIComponent(id)}`)}
-        />
-      ) : matchId ? (
-        <MatchCentrePage
-          matchId={matchId}
-          token={token}
-          user={user}
-          onNavigate={navigate}
-          pushSlot={
-            <PushToggleButton
-              matchId={matchId}
-              token={token}
-              isOffline={isOffline}
-              onRequireAuth={() => navigate('/login')}
-            />
-          }
-          voiceSlot={({ onTranscript, latestAnswer, disabled }) => (
-            <VoiceAskControls
-              onTranscript={onTranscript}
-              latestAnswer={latestAnswer}
-              disabled={disabled}
-            />
-          )}
-        />
-      ) : (
-        <LandingPage
-          token={token}
-          user={user}
-          onSelectMatch={(id) => navigate(`/match/${encodeURIComponent(id)}`)}
-          onOpenPlayers={() => navigate('/players')}
-          onOpenPlayer={(id) => navigate(`/players/${encodeURIComponent(id)}`)}
-          onOpenCompare={() => navigate('/compare')}
-          onOpenAccount={() => navigate('/account')}
-          onOpenAdmin={() => navigate('/admin')}
-          onRequireAuth={() => navigate('/login')}
-        />
-      )}
+      <ErrorBoundary onResetRoute={() => navigate('/')}>
+        {initializing ? (
+          <RouteSkeletonFallback />
+        ) : (
+          <Suspense fallback={<RouteSkeletonFallback />}>
+            {pathname === '/login' || pathname === '/signup' ? (
+              <AuthPage
+                mode={pathname === '/signup' ? 'signup' : 'login'}
+                onSubmitLogin={handleLogin}
+                onSubmitSignup={handleSignup}
+                onSwitchMode={(mode) => navigate(mode === 'signup' ? '/signup' : '/login')}
+                onBackToDashboard={() => navigate('/')}
+              />
+            ) : pathname === '/admin' ? (
+              <AdminDashboard token={token} user={user} onNavigate={navigate} />
+            ) : pathname === '/account' ? (
+              <AccountSecurityPage
+                token={token}
+                user={user}
+                onNavigate={navigate}
+                onLoggedOut={clearLocalSession}
+              />
+            ) : pathname === '/players' ? (
+              <PlayersPage
+                onOpenPlayer={(id) => navigate(`/players/${encodeURIComponent(id)}`)}
+                onComparePlayers={(ids) =>
+                  navigate(`/compare?ids=${ids.map((id) => encodeURIComponent(id)).join(',')}`)
+                }
+              />
+            ) : playerId ? (
+              <PlayerProfilePage
+                playerId={playerId}
+                onBack={() => navigate('/players')}
+                onOpenMatch={(id) => navigate(`/match/${encodeURIComponent(id)}`)}
+                onCompareWith={(id) => navigate(`/compare?ids=${encodeURIComponent(id)}`)}
+              />
+            ) : pathname === '/compare' ? (
+              <PlayerComparePage
+                initialIds={compareIds}
+                onOpenPlayer={(id) => navigate(`/players/${encodeURIComponent(id)}`)}
+              />
+            ) : matchId ? (
+              <MatchCentrePage
+                matchId={matchId}
+                token={token}
+                user={user}
+                onNavigate={navigate}
+                pushSlot={
+                  <PushToggleButton
+                    matchId={matchId}
+                    token={token}
+                    isOffline={isOffline}
+                    onRequireAuth={() => navigate('/login')}
+                  />
+                }
+                voiceSlot={({ onTranscript, latestAnswer, disabled }) => (
+                  <VoiceAskControls
+                    onTranscript={onTranscript}
+                    latestAnswer={latestAnswer}
+                    disabled={disabled}
+                  />
+                )}
+              />
+            ) : (
+              <LandingPage
+                token={token}
+                user={user}
+                onSelectMatch={(id) => navigate(`/match/${encodeURIComponent(id)}`)}
+                onOpenPlayers={() => navigate('/players')}
+                onOpenPlayer={(id) => navigate(`/players/${encodeURIComponent(id)}`)}
+                onOpenCompare={() => navigate('/compare')}
+                onOpenAccount={() => navigate('/account')}
+                onOpenAdmin={() => navigate('/admin')}
+                onRequireAuth={() => navigate('/login')}
+              />
+            )}
+          </Suspense>
+        )}
+      </ErrorBoundary>
     </div>
   );
 }

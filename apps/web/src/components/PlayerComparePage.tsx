@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, GitCompareArrows, RefreshCw, ShieldCheck } from 'lucide-react';
 import {
   MATCH_FORMATS,
@@ -42,6 +42,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
   const [comparison, setComparison] = useState<PlayerComparisonDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const compareReqSeqRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,6 +75,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
 
   const runCompare = useCallback(
     async (ids: string[], nextScope: CompareScope, matchId: string, fmt: MatchFormat | '') => {
+      const reqId = ++compareReqSeqRef.current;
       const distinct = Array.from(new Set(ids)).filter(Boolean);
       if (distinct.length < 2) {
         setComparison(null);
@@ -87,11 +89,15 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
           matchId: nextScope === 'match' && matchId ? matchId : undefined,
           format: nextScope === 'overall' && fmt ? fmt : undefined,
         });
+        if (reqId !== compareReqSeqRef.current) return;
         setComparison(res);
       } catch (err) {
+        if (reqId !== compareReqSeqRef.current) return;
         setError(err instanceof Error ? err.message : 'Unable to compare selected players');
       } finally {
-        setLoading(false);
+        if (reqId === compareReqSeqRef.current) {
+          setLoading(false);
+        }
       }
     },
     [],

@@ -10,6 +10,13 @@ const INITIAL_REFRESH_DEDUPE_MS = 2_000;
 let inFlightInitialRefresh: Promise<AuthResponse> | null = null;
 let recentInitialRefresh: { auth: AuthResponse; at: number } | null = null;
 
+function hasSessionCookieHint(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.cookie
+    .split(';')
+    .some((cookie) => cookie.trim().startsWith('krikbuzz_has_session=1'));
+}
+
 function clearRefreshDedupeCache(): void {
   recentInitialRefresh = null;
 }
@@ -86,6 +93,13 @@ export function useAuth(): AuthState {
     }
 
     let cancelled = false;
+    if (!hasSessionCookieHint()) {
+      setInitializing(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+
     void singleFlightInitialRefresh()
       .then((auth) => {
         if (!cancelled) {
