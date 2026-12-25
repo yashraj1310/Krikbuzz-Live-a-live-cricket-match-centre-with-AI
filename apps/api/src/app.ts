@@ -252,6 +252,21 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<BuiltApp>
   const requireAdmin = requireRole('admin');
 
   let activeAiProvider: AIProvider = options.aiProvider ?? createAIProvider(env);
+  const recentMatchViewAt = new Map<string, number>();
+  const markMatchViewed = (matchId: string): void => {
+    recentMatchViewAt.set(matchId, Date.now());
+  };
+  const shouldProcessMatchAi = (matchId: string): boolean => {
+    if (matchId !== 'demo' || activeAiProvider.name === 'mock') {
+      return true;
+    }
+    if (wsHub.getConnectedCount(matchId) > 0) {
+      return true;
+    }
+    const lastViewedAt = recentMatchViewAt.get(matchId);
+    return lastViewedAt !== undefined && Date.now() - lastViewedAt < 180_000;
+  };
+
   const quotaManager = new AIQuotaManager(redis, env, options.aiQuotaKeyPrefix);
   const commentaryWorker = new BallCommentaryWorker(
     dbConn.db,
@@ -259,8 +274,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<BuiltApp>
     activeAiProvider,
     quotaManager,
     env.AI_COMMENTARY_BATCH_SIZE,
+    250,
+    shouldProcessMatchAi,
   );
-  const summaryWorker = new InningsSummaryWorker(dbConn.db, redis, activeAiProvider, quotaManager);
+  const summaryWorker = new InningsSummaryWorker(
+    dbConn.db,
+    redis,
+    activeAiProvider,
+    quotaManager,
+    shouldProcessMatchAi,
+  );
 
   if (options.enableAiWorkers !== false) {
     attachOutboxAIHooks({
@@ -336,6 +359,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<BuiltApp>
       outboxPublisher,
       authenticate,
       requireAdmin,
+      onMatchViewed: markMatchViewed,
     }),
   );
   await app.register(

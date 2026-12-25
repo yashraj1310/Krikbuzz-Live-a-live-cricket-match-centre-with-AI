@@ -44,6 +44,7 @@ export class BallCommentaryWorker {
     private readonly quotaManager: AIQuotaManager,
     private readonly batchSize = 3,
     private readonly batchWindowMs = 250,
+    private readonly shouldProcessMatch: (matchId: string) => boolean = () => true,
   ) {}
 
   setAIProvider(provider: AIProvider): void {
@@ -120,6 +121,9 @@ export class BallCommentaryWorker {
 
     for (const [matchId, seqs] of byMatch) {
       if (this.stopped) return;
+      if (!this.shouldProcessMatch(matchId)) {
+        continue;
+      }
       const pendingRows = await this.db
         .select({
           commentaryId: ballCommentary.id,
@@ -346,6 +350,7 @@ export class InningsSummaryWorker {
     private readonly redis: Redis,
     private aiProvider: AIProvider,
     private readonly quotaManager: AIQuotaManager,
+    private readonly shouldProcessMatch: (matchId: string) => boolean = () => true,
   ) {}
 
   setAIProvider(provider: AIProvider): void {
@@ -379,6 +384,10 @@ export class InningsSummaryWorker {
     cycleNumber: number,
     inningsNumber: 1 | 2,
   ): Promise<InningsSummaryDto | null> {
+    if (!this.shouldProcessMatch(matchId)) {
+      return null;
+    }
+
     const [summaryRow] = await this.db
       .select()
       .from(inningsSummaries)

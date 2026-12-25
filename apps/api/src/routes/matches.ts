@@ -19,6 +19,7 @@ export interface MatchRouteDeps {
   outboxPublisher: OutboxPublisher;
   authenticate: preHandlerHookHandler;
   requireAdmin: preHandlerHookHandler;
+  onMatchViewed?: (matchId: string) => void;
 }
 
 const sinceQuerySchema = z.object({
@@ -46,6 +47,7 @@ export function createMatchRoutes(deps: MatchRouteDeps): FastifyPluginAsync {
     });
 
     fastify.get<{ Params: { id: string } }>('/api/matches/:id', async (request, reply) => {
+      deps.onMatchViewed?.(request.params.id);
       const scorecard = await getMatchFullScorecard(deps.db, request.params.id);
       return reply.status(200).send(scorecard);
     });
@@ -53,6 +55,7 @@ export function createMatchRoutes(deps: MatchRouteDeps): FastifyPluginAsync {
     fastify.get<{ Params: { id: string }; Querystring: { since?: string } }>(
       '/api/matches/:id/balls',
       async (request, reply) => {
+        deps.onMatchViewed?.(request.params.id);
         const parsedQuery = sinceQuerySchema.parse(request.query);
         const sinceSeq = parsedQuery.since ? Number.parseInt(parsedQuery.since, 10) : 0;
         const ballList = await getBallsSince(deps.db, request.params.id, sinceSeq);
@@ -64,6 +67,7 @@ export function createMatchRoutes(deps: MatchRouteDeps): FastifyPluginAsync {
       '/api/matches/:id/simulate',
       { preHandler: [deps.authenticate, deps.requireAdmin] },
       async (request, reply) => {
+        deps.onMatchViewed?.(request.params.id);
         const deliveryInput = parseSimulateBody(request.body);
         const committed = await bowlDelivery(deps.db, request.params.id, deliveryInput, 'admin');
 

@@ -2,8 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { and, eq, inArray } from 'drizzle-orm';
 import { WebSocket } from 'ws';
 import { buildApp, type BuiltApp } from '../apps/api/src/app.js';
+import { BallCommentaryWorker } from '../apps/api/src/ai/aiWorkers.js';
 import { validateAnswerGrounded } from '../apps/api/src/ai/askMatchService.js';
 import { MockAIProvider } from '../apps/api/src/ai/mockProvider.js';
+import { AIQuotaManager } from '../apps/api/src/ai/quotaManager.js';
 import { runMigrations } from '../apps/api/src/db/migrate.js';
 import { ballCommentary, inningsSummaries, matches, users } from '../apps/api/src/db/schema.js';
 import { seedDatabase } from '../apps/api/src/db/seed.js';
@@ -421,5 +423,49 @@ describe('AI Commentary, Grounded Ask the Match & Innings Summary', () => {
     } finally {
       await isolatedApp.close();
     }
+  });
+
+  it('skips external commentary quota consumption when viewer guard returns false', async () => {
+    const matchId = `p7-idle-${runId}`;
+    createdMatchIds.push(matchId);
+
+    await built.app.inject({
+      method: 'POST',
+      url: '/api/admin/matches',
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: {
+        id: matchId,
+        title: 'Idle Guard Match',
+        format: 'T5',
+        teamAId: 'ind',
+        teamBId: 'aus',
+      },
+    });
+
+    await built.app.inject({
+      method: 'POST',
+      url: `/api/matches/${matchId}/simulate`,
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { runs: 1 },
+    });
+
+    const quotaPrefix = `ai:quota:p7-idle:${runId}`;
+    const qManager = new AIQuotaManager(built.redis, built.env, quotaPrefix);
+    const worker = new BallCommentaryWorker(
+      built.dbConn.db,
+      built.redis,
+      new MockAIProvider('none'),
+      qManager,
+      1,
+      50,
+      () => false,
+    );
+
+    worker.enqueue(matchId, 1);
+    await worker.flush();
+    await worker.stop();
+
+    const status = await qManager.getStatus();
+    expect(status.commentary.used).toBe(0);
   });
 });
