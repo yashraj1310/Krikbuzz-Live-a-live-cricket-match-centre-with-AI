@@ -48,7 +48,7 @@ async function waitForCondition(
   throw new Error(`Condition not met within ${timeoutMs}ms`);
 }
 
-describe('Phase 5 Match/Simulate APIs, Reconnect Replay & 50-Client Redis Pub/Sub Hub', () => {
+describe('Match APIs, Reconnect Replay & Redis Pub/Sub Hub', () => {
   let serverA: BuiltApp;
   let serverB: BuiltApp;
   let baseUrlA: string;
@@ -414,7 +414,7 @@ describe('Phase 5 Match/Simulate APIs, Reconnect Replay & 50-Client Redis Pub/Su
     reconnected.ws.close();
   });
 
-  it('fans out balls across 2 backend instances via Redis Pub/Sub (G1) and enforces WS security', async () => {
+  it('fans out balls across 2 backend instances via Redis Pub/Sub and enforces WS security', async () => {
     const matchId = `p5-pubsub-${runId}`;
     createdMatchIds.push(matchId);
 
@@ -424,7 +424,7 @@ describe('Phase 5 Match/Simulate APIs, Reconnect Replay & 50-Client Redis Pub/Su
       headers: { authorization: `Bearer ${adminToken}` },
       payload: {
         id: matchId,
-        title: 'G1 Two-Instance PubSub Test',
+        title: 'Two-Instance PubSub Test',
         format: 'T5',
         teamAId: 'aus',
         teamBId: 'eng',

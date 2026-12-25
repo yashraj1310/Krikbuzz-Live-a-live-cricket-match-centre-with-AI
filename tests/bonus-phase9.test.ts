@@ -45,7 +45,7 @@ async function waitForCondition(
   throw new Error(`Condition not met within ${timeoutMs}ms`);
 }
 
-describe('Phase 9 Bonus Features: VAPID Wicket Push & PWA Assets', () => {
+describe('Web Push Wicket Alerts & PWA Offline Assets', () => {
   let built: BuiltApp;
   const mockTransport = new MockPushTransport();
   let adminToken = '';

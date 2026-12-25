@@ -6,7 +6,7 @@ import { runMigrations } from '../apps/api/src/db/migrate.js';
 import { users } from '../apps/api/src/db/schema.js';
 import { seedDatabase } from '../apps/api/src/db/seed.js';
 
-describe('Phase 3 Auth, Health, RBAC & Security Verification', () => {
+describe('Authentication, Health Check & RBAC Security', () => {
   let built: BuiltApp;
   const createdEmails: string[] = [];
   const runId = Date.now();
@@ -47,8 +47,8 @@ describe('Phase 3 Auth, Health, RBAC & Security Verification', () => {
   });
 
   it('enforces fan role on signup even if role="admin" is passed, normalizes email, and rejects duplicates', async () => {
-    const mixedEmail = `  Fan.Phase3.${runId}@Example.COM  `;
-    const normalizedEmail = `fan.phase3.${runId}@example.com`;
+    const mixedEmail = `  Fan.Signup.${runId}@Example.COM  `;
+    const normalizedEmail = `fan.signup.${runId}@example.com`;
     createdEmails.push(normalizedEmail);
 
     const signupRes = await built.app.inject({

@@ -7,7 +7,7 @@ import { runMigrations } from '../apps/api/src/db/migrate.js';
 import { innings, matches, players, predictions, teams, users } from '../apps/api/src/db/schema.js';
 import { seedDatabase } from '../apps/api/src/db/seed.js';
 
-describe('Phase 2 Database Schema, Migrations & Seed Verification', () => {
+describe('Database Schema, Migrations & Seed Integrity', () => {
   let conn: DbConnection;
 
   beforeAll(async () => {
@@ -87,7 +87,7 @@ describe('Phase 2 Database Schema, Migrations & Seed Verification', () => {
   });
 
   it('enforces CHECK and UNIQUE constraints at PostgreSQL level', async () => {
-    const testEmail = `phase2-test-${Date.now()}@krikbuzz.local`;
+    const testEmail = `db-constraint-test-${Date.now()}@krikbuzz.local`;
     let createdUserId: string | undefined;
 
     try {

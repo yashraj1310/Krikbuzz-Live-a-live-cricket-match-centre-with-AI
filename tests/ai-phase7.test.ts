@@ -42,7 +42,7 @@ async function waitFor(predicate: () => boolean, timeoutMs = 5000): Promise<void
   throw new Error(`Condition not met within ${timeoutMs}ms`);
 }
 
-describe('Phase 7 Zero-Cost AI Commentary, Grounded Ask the Match & G2 Summary', () => {
+describe('AI Commentary, Grounded Ask the Match & Innings Summary', () => {
   let built: BuiltApp;
   let mockProvider: MockAIProvider;
   let wsBase: string;
@@ -58,7 +58,7 @@ describe('Phase 7 Zero-Cost AI Commentary, Grounded Ask the Match & G2 Summary',
     built = await buildApp({
       logger: false,
       enableSimulator: false,
-      enableOutboxSweeper: true,
+      enableOutboxSweeper: false,
       enableAiWorkers: true,
       aiProvider: mockProvider,
       aiQuotaKeyPrefix: `ai:quota:p7:${runId}`,
@@ -105,7 +105,7 @@ describe('Phase 7 Zero-Cost AI Commentary, Grounded Ask the Match & G2 Summary',
     await built.close();
   });
 
-  it('generates non-blocking async ball commentary, prevents fake quota commentary, and generates G2 innings highlights', async () => {
+  it('generates non-blocking async ball commentary, prevents fake quota commentary, and creates innings highlights', async () => {
     const matchId = `p7-ai-${runId}`;
     createdMatchIds.push(matchId);
 
@@ -115,7 +115,7 @@ describe('Phase 7 Zero-Cost AI Commentary, Grounded Ask the Match & G2 Summary',
       headers: { authorization: `Bearer ${adminToken}` },
       payload: {
         id: matchId,
-        title: 'AI Commentary & G2 Summary Match',
+        title: 'AI Commentary & Summary Match',
         format: 'CUSTOM',
         oversPerInnings: 1,
         teamAId: 'ind',
@@ -162,7 +162,7 @@ describe('Phase 7 Zero-Cost AI Commentary, Grounded Ask the Match & G2 Summary',
     expect(quotaRow?.status).toBe('unavailable_quota');
     expect(quotaRow?.text).toBeNull();
 
-    // 3. Healthy mock AI completes remaining 4 balls of 1-over innings -> generates commentary AND G2 3-highlight summary!
+    // 3. Healthy mock AI completes remaining 4 balls of 1-over innings -> generates commentary AND 3-highlight innings summary
     mockProvider.setFaultMode('none');
     await built.app.inject({
       method: 'POST',

@@ -49,7 +49,7 @@ function extractCookieValue(
   return null;
 }
 
-describe('Phase 2 Security Hardening: Sessions, Reuse Detection, OAuth & Audit Logs', () => {
+describe('Session Rotation, Reuse Detection, OAuth & Audit Logs', () => {
   let built: BuiltApp;
   let adminToken = '';
   const mockOAuth = new MockGoogleOAuthClient();

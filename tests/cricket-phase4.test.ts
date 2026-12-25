@@ -28,7 +28,7 @@ import { createRedisClient } from '../apps/api/src/lib/redis.js';
 import { DemoSimulator } from '../apps/api/src/simulator/demoSimulator.js';
 import { loadEnv } from '../apps/api/src/config/env.js';
 
-describe('Phase 4 Multi-Format Cricket Engine, Outbox & Simulator Verification', () => {
+describe('Multi-Format Cricket Engine, Outbox & Simulator', () => {
   let conn: DbConnection;
   const runId = Date.now();
   const createdMatchIds: string[] = [];
@@ -347,7 +347,7 @@ describe('Phase 4 Multi-Format Cricket Engine, Outbox & Simulator Verification',
     expect(completedMatch?.winnerTeamId).toBe('sa');
     expect(completedMatch?.resultText).toContain('SA won by');
 
-    // Check G2 summaries pending rows created for both innings
+    // Check pending innings summary rows created for both innings
     const summaryRows = await conn.db
       .select()
       .from(inningsSummaries)

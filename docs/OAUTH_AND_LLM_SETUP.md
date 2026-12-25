@@ -1,10 +1,10 @@
-# Owner Configuration Guide: Google OAuth 2.0, Zero-Cost LLM APIs, Render & Docker
+# Configuration Guide: Google OAuth 2.0, LLM APIs, Render & Docker
 
 **Strict Rule:** Never commit real keys to Git or paste them into source files. Set all secrets strictly inside `.env` (local) or Render Environment Variables (production).
 
 ---
 
-## 1. Zero-Cost Live LLM APIs (`AI_PROVIDER=gemini` or `groq`)
+## 1. Live LLM APIs (`AI_PROVIDER=gemini` or `groq`)
 
 Right now `.env` defaults to `AI_PROVIDER=mock` (zero external API traffic). Both adapters are already built and validated in `apps/api/src/ai/providers.ts`.
 
@@ -67,4 +67,4 @@ Look at your `D:\Projects\Krikbuzz\docker-compose.yml` to understand the 4 build
 2. **Ports (`127.0.0.1:5432:5432`):** Maps container port `5432` strictly onto your local loopback (`127.0.0.1`) so your local Node backend talks to Postgres while keeping your LAN/internet unexposed.
 3. **Named Volumes (`krikbuzz_postgres_data`, `krikbuzz_redis_data`):** Containers are ephemeral by design; mounted _volumes_ store database files permanently on `D:\DockerData` so `docker compose down` or container restarts **never erase** data (`docker compose down -v` would delete volumes — never run `-v`).
 4. **Multi-Stage `Dockerfile`:** Stage 1 (`builder`) installs devDependencies and compiles TypeScript + Vite; Stage 2 (`runner`) copies ONLY production dependencies and compiled `dist/` into a slim image running as non-root `USER node`.
-5. **Multi-Instance Cluster Profile (`--profile cluster`):** `docker compose --profile cluster up --build` starts `api-1` + `api-2` behind `nginx` (`infra/nginx.conf`), sharing Postgres and Redis Pub/Sub to demonstrate horizontal scaling (`G1`).
+5. **Multi-Instance Cluster Profile (`--profile cluster`):** `docker compose --profile cluster up --build` starts `api-1` + `api-2` behind `nginx` (`infra/nginx.conf`), sharing Postgres and Redis Pub/Sub for horizontal WebSocket scaling.

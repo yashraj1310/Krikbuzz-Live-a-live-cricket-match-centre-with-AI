@@ -46,7 +46,7 @@ async function waitFor(predicate: () => boolean, timeoutMs = 4000): Promise<void
   throw new Error(`Condition not met within ${timeoutMs}ms`);
 }
 
-describe('Phase 6 Predictions, Leaderboard, Rate Limit & Chat Moderation', () => {
+describe('Predictions, Leaderboard, Rate Limit & Chat Moderation', () => {
   let built: BuiltApp;
   let wsBase: string;
   let adminToken: string;

@@ -6,7 +6,7 @@ import { runMigrations } from '../apps/api/src/db/migrate.js';
 import { matches, users } from '../apps/api/src/db/schema.js';
 import { seedDatabase } from '../apps/api/src/db/seed.js';
 
-describe('Phase 4 Player Analytics & Conversational Grounded AI Assistant', () => {
+describe('Player Analytics & Conversational Match Assistant', () => {
   let built: BuiltApp;
   let adminToken = '';
   let fanOneToken = '';

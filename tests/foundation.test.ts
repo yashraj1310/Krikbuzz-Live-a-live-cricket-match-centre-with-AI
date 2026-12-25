@@ -4,7 +4,7 @@ import { Redis } from 'ioredis';
 import { FORMAT_DEFAULT_OVERS, MATCH_FORMATS, PREDICTION_BUCKETS } from '@krikbuzz/shared';
 import { loadEnv } from '../apps/api/src/config/env.js';
 
-describe('Phase 1 Foundation & Infrastructure Verification', () => {
+describe('Infrastructure Connectivity & Health', () => {
   it('validates local .env safely with configured AI provider bounds', () => {
     const env = loadEnv();
     expect(['mock', 'gemini', 'groq']).toContain(env.AI_PROVIDER);

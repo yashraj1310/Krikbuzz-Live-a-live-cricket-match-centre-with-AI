@@ -6,19 +6,19 @@
 
 ## Feature Status Matrix
 
-| Area                               | Requirement Summary                                                                                                                                                                                 | Status               | Key Verification                                                                             |
-| :--------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------- | :------------------------------------------------------------------------------------------- |
-| **M1 — Auth & Roles**              | Signup/login, Argon2id hashing, Bearer JWT (in memory) + rotating HttpOnly refresh cookies, server-enforced `fan` / `admin` RBAC, Google OAuth 2.0 PKCE                                             | Implemented & Tested | `tests/auth-phase3.test.ts`, `tests/security-phase2.test.ts`, `tests/security-owasp.test.ts` |
-| **M2 — Live Feed & Data Model**    | Monotonic integer `seq`, cricket scoring rules (legal balls, wides, no-balls, byes, leg-byes, strike rotation, CRR/RRR) across `T5`, `T10`, `T20`, `ODI`, `CUSTOM`                                  | Implemented & Tested | `tests/cricket-phase4.test.ts`, `tests/db-phase2.test.ts`                                    |
-| **M3 — Real-Time & Replay**        | `/ws?matchId=<id>&since=<seq>` fan-out `< 1s`, gapless historical replay before live events with duplicate suppression                                                                              | Implemented & Tested | `tests/realtime-phase5.test.ts` (50-client benchmark)                                        |
-| **M4 — Predictions & Leaderboard** | `0-5`, `6-10`, `11+` next-over calls, locked when over starts, 1 per fan per over, `10/3/0` scoring, live leaderboard                                                                               | Implemented & Tested | `tests/predictions-chat-phase6.test.ts`                                                      |
-| **M5 — Fan Chat & Moderation**     | Per-match live chat, 5 messages / 10s rate limit (`429`), hybrid AI + deterministic abuse moderation (`422`)                                                                                        | Implemented & Tested | `tests/predictions-chat-phase6.test.ts`                                                      |
-| **M6 — Grounded AI**               | Non-blocking async ball commentary, partitioned quota pools, SQL-grounded **Ask the Match** blocking numeric hallucinations + prompt injection                                                      | Implemented & Tested | `tests/ai-phase7.test.ts`, `tests/players-ai-phase4.test.ts`                                 |
-| **M7 — Product Quality & UX**      | Responsive mobile-first UI (`390px+`), Light/Dark zero-FOUC theme, Personal Fan Hub, split-screen stadium login, dual-mode Player Comparison (`All-Time` vs `Specific Match`), accessibility basics | Implemented & Tested | `e2e/krikbuzz.spec.ts` (Playwright Chromium)                                                 |
-| **G1 — Multi-Instance Scaling**    | Redis Pub/Sub cross-instance WS broadcast + single-leader `demo` simulator lock                                                                                                                     | Implemented & Tested | `tests/realtime-phase5.test.ts`, `docker-compose.yml` (`--profile cluster`)                  |
-| **G2 — AI Innings Summary**        | Auto-generated 3 grounded highlights when an innings completes                                                                                                                                      | Implemented & Tested | `tests/ai-phase7.test.ts`                                                                    |
-| **Bonus — Push, PWA & Voice**      | Web Push notifications on wickets (`web-push`), offline IndexedDB scorecard + `sw.js`, Voice Ask the Match (Web Speech API)                                                                         | Implemented & Tested | `tests/bonus-phase9.test.ts`, `e2e/krikbuzz.spec.ts`                                         |
-| **Engineering & Tests**            | Route code splitting (`React.lazy`), root `ErrorBoundary`, `README`, `ARCHITECTURE`, `TESTING`, [docs/ACCIOJOB_VERIFICATION.md](docs/ACCIOJOB_VERIFICATION.md)                                      | Implemented & Tested | `12` Vitest files (`42` tests) + Playwright Chromium E2E                                     |
+| Area                           | Requirement Summary                                                                                                                                                                                 | Status               | Key Verification                                                                             |
+| :----------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------- | :------------------------------------------------------------------------------------------- |
+| **Authentication & RBAC**      | Signup/login, Argon2id hashing, Bearer JWT (in memory) + rotating HttpOnly refresh cookies, server-enforced `fan` / `admin` RBAC, Google OAuth 2.0 PKCE                                             | Implemented & Tested | `tests/auth-phase3.test.ts`, `tests/security-phase2.test.ts`, `tests/security-owasp.test.ts` |
+| **Live Feed & Scoring Engine** | Monotonic integer `seq`, cricket scoring rules (legal balls, wides, no-balls, byes, leg-byes, strike rotation, CRR/RRR) across `T5`, `T10`, `T20`, `ODI`, `CUSTOM`                                  | Implemented & Tested | `tests/cricket-phase4.test.ts`, `tests/db-phase2.test.ts`                                    |
+| **Real-Time Hub & Replay**     | `/ws?matchId=<id>&since=<seq>` fan-out `< 1s`, gapless historical replay before live events with duplicate suppression                                                                              | Implemented & Tested | `tests/realtime-phase5.test.ts` (50-client benchmark)                                        |
+| **Predictions & Leaderboard**  | `0-5`, `6-10`, `11+` next-over calls, locked when over starts, 1 per fan per over, `10/3/0` scoring, live leaderboard                                                                               | Implemented & Tested | `tests/predictions-chat-phase6.test.ts`                                                      |
+| **Fan Chat & Moderation**      | Per-match live chat, 5 messages / 10s rate limit (`429`), hybrid AI + deterministic abuse moderation (`422`)                                                                                        | Implemented & Tested | `tests/predictions-chat-phase6.test.ts`                                                      |
+| **Grounded AI Features**       | Non-blocking async ball commentary, partitioned quota pools, SQL-grounded **Ask the Match** blocking numeric hallucinations + prompt injection                                                      | Implemented & Tested | `tests/ai-phase7.test.ts`, `tests/players-ai-phase4.test.ts`                                 |
+| **Mobile-First UI & UX**       | Responsive mobile-first UI (`390px+`), Light/Dark zero-FOUC theme, Personal Fan Hub, split-screen stadium login, dual-mode Player Comparison (`All-Time` vs `Specific Match`), accessibility basics | Implemented & Tested | `e2e/krikbuzz.spec.ts` (Playwright Chromium)                                                 |
+| **Multi-Instance Scaling**     | Redis Pub/Sub cross-instance WS broadcast + single-leader `demo` simulator lock                                                                                                                     | Implemented & Tested | `tests/realtime-phase5.test.ts`, `docker-compose.yml` (`--profile cluster`)                  |
+| **Innings Highlights**         | Auto-generated 3 grounded highlights when an innings completes                                                                                                                                      | Implemented & Tested | `tests/ai-phase7.test.ts`                                                                    |
+| **PWA, Offline & Voice**       | Web Push notifications on wickets (`web-push`), offline IndexedDB scorecard + `sw.js`, Voice Ask the Match (Web Speech API)                                                                         | Implemented & Tested | `tests/bonus-phase9.test.ts`, `e2e/krikbuzz.spec.ts`                                         |
+| **Engineering & Docs**         | Route code splitting (`React.lazy`), root `ErrorBoundary`, `README`, `ARCHITECTURE`, `TESTING`, [docs/REQUIREMENTS_MATRIX.md](docs/REQUIREMENTS_MATRIX.md)                                          | Implemented & Tested | Vitest suite + Playwright Chromium E2E                                                       |
 
 ---
 
@@ -47,7 +47,7 @@ Copy the placeholder template cleanly and fill in local credentials (**never com
 cp .env.example .env
 ```
 
-All environment variables are documented in [.env.example](.env.example). By default `.env.example` sets `AI_PROVIDER=mock` for zero-cost offline development; see [docs/OAUTH_AND_LLM_SETUP.md](docs/OAUTH_AND_LLM_SETUP.md) for wiring a non-billed Google AI Studio (`gemini`), Groq (`groq`), or Google OAuth 2.0 client.
+All environment variables are documented in [.env.example](.env.example). By default `.env.example` sets `AI_PROVIDER=mock` for offline local development; see [docs/OAUTH_AND_LLM_SETUP.md](docs/OAUTH_AND_LLM_SETUP.md) for wiring Google AI Studio (`gemini`), Groq (`groq`), or a Google OAuth 2.0 client.
 
 ### 2. Start PostgreSQL & Redis
 
@@ -118,7 +118,7 @@ All `/api/*` endpoints are also mirrored under `/api/v1/*` via Fastify URL rewri
 
 ## Testing Quick Reference
 
-See [TESTING.md](TESTING.md) and [docs/ACCIOJOB_VERIFICATION.md](docs/ACCIOJOB_VERIFICATION.md) for complete requirement traceability and verification details. Core checks:
+See [TESTING.md](TESTING.md) and [docs/REQUIREMENTS_MATRIX.md](docs/REQUIREMENTS_MATRIX.md) for complete verification details and architectural notes. Core checks:
 
 ```powershell
 npm run format:check
@@ -134,13 +134,13 @@ npm run test:e2e  # Playwright headless Chromium end-to-end journey
 ## AI Usage Log
 
 1. **In-App AI Architecture (`GeminiAIProvider` / `MockAIProvider`):**
-   - Configured with strict **₹0 free-tier guardrails**: `AI_DAILY_COMMENTARY_CALL_LIMIT=200` (batched 3 balls per request), `AI_DAILY_INTERACTIVE_RESERVE=300` (dedicated to **Ask the Match** and chat moderation so simulator loops never starve user requests), XML prompt delimiters (`<verified_data>`, `<user_question>`), and a post-generation SQL numeric validator that intercepts unsupported numbers.
+   - Configured with strict **free-tier quota guardrails**: `AI_DAILY_COMMENTARY_CALL_LIMIT=200` (batched 3 balls per request), `AI_DAILY_INTERACTIVE_RESERVE=300` (dedicated to **Ask the Match** and chat moderation so simulator loops never starve user requests), XML prompt delimiters (`<verified_data>`, `<user_question>`), and a post-generation SQL numeric validator that intercepts unsupported numbers.
    - Local live verification tested against `gemini-4-hydrogen:generateContent` (`x-goog-api-key`) with `ball_commentary` generation verified asynchronously in PostgreSQL; Vitest and CI execute deterministically against `MockAIProvider` (`AI_PROVIDER=mock`) with simulated quota-exhaustion and hallucination-interception tests.
 2. **Engineering Assistance Transparency:**
-   - AI coding assistance (Antigravity) was used to draft architecture documentation, modular TypeScript routes/components, Drizzle migrations, Vitest suites, and Playwright E2E checks. All generated code, database migrations, security controls, and UI flows were inspected, executed, and verified directly against local Docker PostgreSQL/Redis and headless Chromium.
+   - AI coding assistance was used during development to scaffold TypeScript modules, Drizzle SQL migrations, Vitest integration tests, and Playwright E2E checks. Every API contract, database constraint, security policy, and UI state was reviewed, executed, and verified directly against local Docker PostgreSQL/Redis and Chromium.
 
 ---
 
 ## Milestone Development Log
 
-- **Day 1 (Dec 24):** Repository audit, CI fix (`--requirepass` Redis + `permissions: contents: read`), Render TLS/CORS auto-wiring, route-level `React.lazy` bundle splitting (`296.13 kB` main chunk), root `ErrorBoundary`, zero-401 session hint cookie, decoupled dashboard filters, stale-request guards, multi-format cricket unit suite (`12` Vitest files / `42` tests), Playwright E2E + production `Dockerfile` verification, and [docs/ACCIOJOB_VERIFICATION.md](docs/ACCIOJOB_VERIFICATION.md).
+- **Dec 24:** Repository audit, CI pipeline hardening (`--requirepass` Redis + `permissions: contents: read`), Render TLS/CORS auto-wiring, route-level `React.lazy` bundle splitting, root `ErrorBoundary`, session hint cookie, decoupled dashboard filters, stale-request guards, multi-format cricket unit suite, Playwright E2E, and production `Dockerfile` verification.
