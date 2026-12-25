@@ -43,7 +43,7 @@ services:
       - key: AI_DAILY_INTERACTIVE_RESERVE
         value: '300'
       - key: AI_COMMENTARY_BATCH_SIZE
-        value: '3'
+        value: '5'
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL

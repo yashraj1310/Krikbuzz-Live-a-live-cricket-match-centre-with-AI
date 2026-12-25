@@ -268,13 +268,17 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<BuiltApp>
   };
 
   const quotaManager = new AIQuotaManager(redis, env, options.aiQuotaKeyPrefix);
+  const commentaryBatchWindowMs =
+    env.NODE_ENV === 'test' || activeAiProvider.name === 'mock'
+      ? 250
+      : Math.max(250, (env.AI_COMMENTARY_BATCH_SIZE - 1) * env.DEMO_BALL_INTERVAL_MS + 1000);
   const commentaryWorker = new BallCommentaryWorker(
     dbConn.db,
     redis,
     activeAiProvider,
     quotaManager,
     env.AI_COMMENTARY_BATCH_SIZE,
-    250,
+    commentaryBatchWindowMs,
     shouldProcessMatchAi,
   );
   const summaryWorker = new InningsSummaryWorker(

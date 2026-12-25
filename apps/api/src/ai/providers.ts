@@ -54,7 +54,8 @@ function parseJsonStrict<T>(rawText: string, schema: z.ZodType<T>): T {
 
 function mapHttpFailure(status: number, bodyText: string): AIProviderError {
   if (status === 429) {
-    const isQuota = /quota|daily|limit/i.test(bodyText);
+    const isPerMinuteRate = /PerMinute|RequestsPerMinute|\bRPM\b/i.test(bodyText);
+    const isQuota = !isPerMinuteRate && /quota|daily|limit/i.test(bodyText);
     return new AIProviderError(
       isQuota ? 'quota_exhausted' : 'rate_limit',
       `Provider HTTP 429: ${bodyText.slice(0, 120)}`,
@@ -91,7 +92,7 @@ export class GeminiAIProvider implements AIProvider {
           responseMimeType: 'application/json',
         },
       }),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(12_000),
     });
 
     if (!res.ok) {
@@ -174,7 +175,7 @@ export class GroqAIProvider implements AIProvider {
           { role: 'user', content: userPrompt },
         ],
       }),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(12_000),
     });
 
     if (!res.ok) {
