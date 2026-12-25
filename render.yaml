@@ -21,10 +21,9 @@ services:
       - key: REDIS_URL
         fromService:
           name: krikbuzz-redis
-          type: redis
+          type: keyvalue
           property: connectionString
-      - key: CORS_ORIGIN
-        sync: false
+      # CORS_ORIGIN and GOOGLE_REDIRECT_URI auto-default to RENDER_EXTERNAL_URL in env.ts
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
@@ -38,20 +37,20 @@ services:
       - key: DEMO_BALL_INTERVAL_MS
         value: '2500'
       - key: AI_PROVIDER
-        value: mock
+        sync: false
+      - key: AI_DAILY_COMMENTARY_CALL_LIMIT
+        value: '200'
+      - key: AI_DAILY_INTERACTIVE_RESERVE
+        value: '300'
+      - key: AI_COMMENTARY_BATCH_SIZE
+        value: '3'
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
         sync: false
-      - key: GROQ_API_KEY
-        sync: false
-      - key: GROQ_MODEL
-        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
-        sync: false
-      - key: GOOGLE_REDIRECT_URI
         sync: false
       - key: VAPID_SUBJECT
         value: mailto:admin@krikbuzz.local
@@ -60,7 +59,7 @@ services:
       - key: VAPID_PRIVATE_KEY
         sync: false
 
-  - type: redis
+  - type: keyvalue
     name: krikbuzz-redis
     plan: free
     ipAllowList: []

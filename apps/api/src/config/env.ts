@@ -56,8 +56,10 @@ export type AppEnv = z.infer<typeof envSchema>;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   const externalUrl = (source.RENDER_EXTERNAL_URL ?? '').trim().replace(/\/+$/, '');
+  const normalizedAiProvider = (source.AI_PROVIDER ?? '').trim().toLowerCase();
   const normalizedSource: NodeJS.ProcessEnv = {
     ...source,
+    AI_PROVIDER: normalizedAiProvider.length > 0 ? normalizedAiProvider : undefined,
     CORS_ORIGIN:
       source.CORS_ORIGIN && source.CORS_ORIGIN.trim().length > 0
         ? source.CORS_ORIGIN

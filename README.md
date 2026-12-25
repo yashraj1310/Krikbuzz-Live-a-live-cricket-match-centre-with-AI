@@ -125,7 +125,7 @@ npm run format:check
 npm run build
 npm run typecheck
 npm run lint
-npm test          # 12 Vitest suites (42 tests: engine units, auth, OWASP security, 50-client WS benchmark, AI guardrails)
+npm test          # 12 Vitest suites (43 tests: engine units, auth, OWASP security, 50-client WS benchmark, AI guardrails)
 npm run test:e2e  # Playwright headless Chromium end-to-end journey
 ```
 
