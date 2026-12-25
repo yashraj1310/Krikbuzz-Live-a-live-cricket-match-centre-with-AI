@@ -169,7 +169,7 @@ export function AskMatchPanel({
             Ask the Match Assistant
           </h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Streamed answers strictly grounded in stored PostgreSQL deliveries &amp; stats.
+            Answers come directly from stored match deliveries &amp; player stats.
           </p>
         </div>
 

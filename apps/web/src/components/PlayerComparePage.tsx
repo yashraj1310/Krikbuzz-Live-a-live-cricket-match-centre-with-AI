@@ -268,7 +268,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             {scope === 'match' && comparison?.matchScope
               ? `Match Scoped: ${comparison.matchScope.matchTitle}`
-              : 'Recorded PostgreSQL Stats Only'}
+              : 'Recorded Match Stats Only'}
           </span>
         </div>
 
@@ -436,7 +436,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
                 ? `Displaying single-match statistics strictly from "${comparison.matchScope.matchTitle}"${
                     comparison.matchScope.isContinuousDemo ? ' (Simulated Demo Data)' : ''
                   }.`
-                : `Displaying cumulative Krikbuzz Live PostgreSQL totals${
+                : `Displaying cumulative Krikbuzz Live totals${
                     selectedFormat ? ` (${selectedFormat} only)` : ' across recorded matches'
                   }. External international career history is intentionally omitted.`}
             </span>

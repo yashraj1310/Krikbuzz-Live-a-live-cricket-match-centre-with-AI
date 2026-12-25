@@ -105,7 +105,7 @@ export function PlayerProfilePage({
         </button>
       </div>
 
-      {/* BD.Cricket-inspired editorial hero banner with giant jersey watermark + live format matrix */}
+      {/* Player editorial banner with jersey watermark and format summary */}
       <section className="relative overflow-hidden rounded-3xl border border-emerald-800/40 bg-gradient-to-br from-[#234d46] via-[#1c3d3b] to-[#12262e] p-6 text-white shadow-xl sm:p-8">
         <span
           aria-hidden="true"

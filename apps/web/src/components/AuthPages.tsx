@@ -27,19 +27,18 @@ const STADIUM_SLIDES = [
     badge: 'REAL-TIME MATCH ENGINE',
     title: 'Sub-Second Ball Feed.\nZero Missed Deliveries.',
     description:
-      'Every ball is persisted sequentially in PostgreSQL and streamed over WebSockets with automatic reconnect replay.',
+      'Every delivery is recorded in sequence and streamed live with seamless reconnect catch-up.',
     icon: Radio,
     metricLabel: 'Replay Integrity',
     metricValue: '100% Ordered',
   },
   {
-    badge: 'GROUNDED GEMINI AI',
+    badge: 'AI MATCH INSIGHTS',
     title: 'Intelligent Analysis.\nStrictly Fact-Checked.',
-    description:
-      'Ask the Match answers questions directly from verified database scorecards while blocking hallucinated statistics.',
+    description: 'Ask the Match answers questions straight from live scorecard and player records.',
     icon: Sparkles,
-    metricLabel: 'Hallucination Guard',
-    metricValue: 'SQL Verified',
+    metricLabel: 'Data Accuracy',
+    metricValue: 'Verified Stats',
   },
   {
     badge: 'MATCH CENTRE INTERACTIVITY',
@@ -273,14 +272,14 @@ export function AuthPage({
               <div className="h-7 w-px bg-white/15" />
               <div>
                 <span className="block text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                  Session Guard
+                  Account Protection
                 </span>
-                <span className="font-extrabold text-white">Argon2id + HttpOnly</span>
+                <span className="font-extrabold text-white">Encrypted Session</span>
               </div>
             </div>
           </div>
 
-          {/* Slide Selector Bars (inspired by clean split-auth pattern; user-driven) */}
+          {/* Highlight slide controls */}
           <div className="relative z-10 flex items-center justify-between gap-4 pt-2">
             <div className="flex items-center gap-2" role="group" aria-label="Platform highlights">
               {STADIUM_SLIDES.map((s, idx) => (
@@ -314,7 +313,7 @@ export function AuthPage({
             <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
               {isSignup
                 ? 'Already have an account? Switch cleanly below or join in seconds.'
-                : 'Access live match control, predictions, fan chat, and grounded Gemini Q&A.'}
+                : 'Access live match control, predictions, fan chat, and AI match Q&A.'}
             </p>
 
             {error && (
@@ -475,7 +474,7 @@ export function AuthPage({
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                Zero-localStorage JWT
+                Protected Session
               </span>
             </div>
           </div>

@@ -357,7 +357,7 @@ export function MatchCentrePage({
           </div>
         </div>
 
-        {/* Reference-3 inspired floating sidebar widgets */}
+        {/* Match sidebar widgets */}
         <aside aria-label="Match snapshot sidebar" className="min-w-0 space-y-4 lg:col-span-4">
           {activeInningsCard && (
             <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">

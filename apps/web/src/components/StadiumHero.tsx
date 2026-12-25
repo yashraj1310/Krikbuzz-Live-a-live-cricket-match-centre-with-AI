@@ -100,7 +100,7 @@ export function StadiumHero({
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-wider uppercase">
             <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 text-emerald-200">
               <Activity className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-              Sub-Second WebSocket + Grounded Gemini AI
+              Real-Time Scores &amp; AI Match Insights
             </span>
             {lastSyncedAt && (
               <span className="tabular-nums rounded-md border border-white/10 bg-black/30 px-2.5 py-1 text-slate-300">
@@ -153,11 +153,11 @@ export function StadiumHero({
           </div>
         </div>
 
-        {/* Concise Telemetry Summary Card */}
+        {/* Live overview summary card */}
         <div className="rounded-xl border border-white/15 bg-black/35 p-4 lg:col-span-4">
           <div className="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
-            <span className="text-emerald-300">Platform Telemetry</span>
-            <span className="text-slate-300">Postgres + Redis</span>
+            <span className="text-emerald-300">Match Overview</span>
+            <span className="text-slate-300">Live Engine</span>
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2.5">

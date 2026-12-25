@@ -289,7 +289,7 @@ export function LandingPage({
 
   return (
     <div className="min-h-screen">
-      {/* Cricbuzz-inspired Horizontal Match Ticker Strip */}
+      {/* Horizontal Match Ticker Strip */}
       {matches.length > 0 && (
         <div
           aria-label="Quick match ticker"
@@ -511,7 +511,7 @@ export function LandingPage({
                     </h3>
                     {activity.recentConversations.length === 0 ? (
                       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                        Your multi-turn Gemini Q&amp;A conversations save here automatically.
+                        Your Ask the Match Q&amp;A conversations save here automatically.
                       </p>
                     ) : (
                       <div className="mt-2 space-y-1.5">
@@ -769,7 +769,7 @@ export function LandingPage({
           )}
         </section>
 
-        {/* SECTION B: Always-Live Continuous Demo Match */}
+        {/* Always-Live Continuous Demo Match */}
         <section aria-labelledby="demo-match-heading" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -781,8 +781,8 @@ export function LandingPage({
                 Continuous Demo Match Experience
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Always-on simulated fixture (match ID: <code>demo</code>) delivering persistent
-                balls with WebSocket replay &amp; Gemini commentary.
+                Always-on simulated fixture (match ID: <code>demo</code>) with live ball-by-ball
+                replay and automated commentary.
               </p>
             </div>
           </div>
@@ -802,7 +802,7 @@ export function LandingPage({
           )}
         </section>
 
-        {/* SECTION C: SportBuzz-inspired Squad Leaders Spotlight */}
+        {/* Squad Leaders Spotlight */}
         {(topBatters.length > 0 || topBowlers.length > 0) && (
           <section aria-labelledby="players-spotlight-heading" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -814,7 +814,7 @@ export function LandingPage({
                   Squad Statistical Leaders
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Aggregated strictly from persisted PostgreSQL deliveries across recorded matches.
+                  Calculated from recorded match deliveries across all formats.
                 </p>
               </div>
               <div className="flex items-center gap-3">

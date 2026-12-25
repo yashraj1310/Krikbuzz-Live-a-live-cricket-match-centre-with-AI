@@ -91,7 +91,7 @@ export function PlayersPage({ onOpenPlayer, onComparePlayers }: PlayersPageProps
             </h1>
             <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
               Search squad players by team, role, or match format. Every stat shown is calculated
-              live from verified PostgreSQL match deliveries.
+              live from recorded match deliveries.
             </p>
           </div>
 

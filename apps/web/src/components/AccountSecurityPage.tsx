@@ -135,8 +135,7 @@ export function AccountSecurityPage({
           Account Security &amp; Privacy
         </h1>
         <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-          Sessions use short-lived in-memory access tokens paired with HttpOnly refresh token
-          rotation and automatic reuse-breach detection.
+          Manage active browser sessions, recent sign-in activity, and your privacy controls.
         </p>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-3">

@@ -250,7 +250,7 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
               {status.aiQuota.interactive.used} / {status.aiQuota.interactive.limit}
             </p>
             <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-              Zero-cost cap enforced
+              Daily quota guard active
             </p>
           </div>
         </section>
