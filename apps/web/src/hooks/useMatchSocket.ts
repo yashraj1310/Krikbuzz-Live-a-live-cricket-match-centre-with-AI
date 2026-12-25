@@ -85,9 +85,9 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
       setSummaries(sumRes.summaries);
 
       const maxSeq = sc.recentBalls.reduce((max, b) => Math.max(max, b.seq), sc.match.lastSeq);
-      lastSeqRef.current = maxSeq;
+      lastSeqRef.current = Math.max(lastSeqRef.current, maxSeq);
       cycleRef.current = sc.match.cycleNumber;
-      setLastSeq(maxSeq);
+      setLastSeq(lastSeqRef.current);
       setLastSyncedAt(new Date().toISOString());
     } catch (err) {
       if (unmountedRef.current || reqId !== hydrateSeqRef.current) return;
@@ -108,6 +108,18 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
 
   useEffect(() => {
     unmountedRef.current = false;
+    let effectCancelled = false;
+
+    const detachSocket = (sock: WebSocket | null) => {
+      if (!sock) return;
+      sock.onopen = null;
+      sock.onmessage = null;
+      sock.onclose = null;
+      sock.onerror = null;
+      if (sock.readyState === WebSocket.OPEN || sock.readyState === WebSocket.CONNECTING) {
+        sock.close();
+      }
+    };
 
     const clearTimers = () => {
       if (reconnectTimerRef.current !== null) {
@@ -125,6 +137,7 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
     };
 
     const scheduleScorecardSync = () => {
+      if (effectCancelled) return;
       if (scorecardTimerRef.current !== null) {
         window.clearTimeout(scorecardTimerRef.current);
       }
@@ -134,7 +147,7 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
         void api
           .getMatchScorecard(syncMatchId)
           .then((fresh) => {
-            if (!unmountedRef.current && fresh.match.id === syncMatchId) {
+            if (!effectCancelled && fresh.match.id === syncMatchId) {
               setScorecard(fresh);
             }
           })
@@ -145,15 +158,16 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
     };
 
     const connectSocket = () => {
-      if (unmountedRef.current) return;
+      if (effectCancelled) return;
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         setConnectionState('offline');
         return;
       }
 
       if (wsRef.current) {
-        wsRef.current.close();
+        const stale = wsRef.current;
         wsRef.current = null;
+        detachSocket(stale);
       }
 
       const isReconnect = attemptRef.current > 0;
@@ -166,8 +180,8 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
       wsRef.current = ws;
 
       ws.onopen = () => {
-        if (unmountedRef.current) {
-          ws.close();
+        if (effectCancelled || ws !== wsRef.current) {
+          detachSocket(ws);
           return;
         }
         attemptRef.current = 0;
@@ -176,14 +190,14 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
 
         if (pingTimerRef.current !== null) window.clearInterval(pingTimerRef.current);
         pingTimerRef.current = window.setInterval(() => {
-          if (ws.readyState === WebSocket.OPEN) {
+          if (!effectCancelled && ws === wsRef.current && ws.readyState === WebSocket.OPEN) {
             ws.send(JSON.stringify({ type: 'ping' }));
           }
         }, 20_000);
       };
 
       ws.onmessage = (event) => {
-        if (unmountedRef.current) return;
+        if (effectCancelled || ws !== wsRef.current) return;
         let frame: IncomingWsFrame;
         try {
           frame = JSON.parse(String(event.data)) as IncomingWsFrame;
@@ -284,7 +298,8 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
       };
 
       const scheduleReconnect = () => {
-        if (unmountedRef.current) return;
+        if (effectCancelled || ws !== wsRef.current) return;
+        wsRef.current = null;
         if (pingTimerRef.current !== null) {
           window.clearInterval(pingTimerRef.current);
           pingTimerRef.current = null;
@@ -302,12 +317,14 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
           window.clearTimeout(reconnectTimerRef.current);
         }
         reconnectTimerRef.current = window.setTimeout(() => {
+          reconnectTimerRef.current = null;
           connectSocket();
         }, delayMs);
       };
 
       ws.onclose = scheduleReconnect;
       ws.onerror = () => {
+        if (effectCancelled || ws !== wsRef.current) return;
         if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
           ws.close();
         }
@@ -316,15 +333,18 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
 
     const handleOnline = () => {
       void hydrateFromServer().then(() => {
-        connectSocket();
+        if (!effectCancelled) {
+          connectSocket();
+        }
       });
     };
 
     const handleOffline = () => {
       clearTimers();
       if (wsRef.current) {
-        wsRef.current.close();
+        const stale = wsRef.current;
         wsRef.current = null;
+        detachSocket(stale);
       }
       setConnectionState('offline');
     };
@@ -333,17 +353,21 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
     window.addEventListener('offline', handleOffline);
 
     void hydrateFromServer().then(() => {
-      connectSocket();
+      if (!effectCancelled) {
+        connectSocket();
+      }
     });
 
     return () => {
+      effectCancelled = true;
       unmountedRef.current = true;
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       clearTimers();
       if (wsRef.current) {
-        wsRef.current.close();
+        const stale = wsRef.current;
         wsRef.current = null;
+        detachSocket(stale);
       }
     };
   }, [matchId, hydrateFromServer]);
