@@ -1,4 +1,4 @@
-import { AlertTriangle, Clock, FileText, Sparkles } from 'lucide-react';
+import { Clock, FileText, Sparkles } from 'lucide-react';
 import type { InningsSummaryDto } from '@krikbuzz/shared';
 import type { InningsCard, TeamBadge } from '../lib/types';
 
@@ -23,7 +23,7 @@ export function InningsScorecardTables({
 
   if (innings.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 dark:border-slate-700/60 dark:bg-[#182233]/95 dark:text-slate-400">
         Scorecard details will appear once play begins.
       </div>
     );
@@ -36,9 +36,9 @@ export function InningsScorecardTables({
         return (
           <section
             key={inn.inningsNumber}
-            className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/70">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700/55 dark:bg-[#131c2b]">
               <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 sm:text-base dark:text-white">
                 <FileText
                   className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
@@ -57,7 +57,7 @@ export function InningsScorecardTables({
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">
+                <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700/55 dark:bg-[#141d2d] dark:text-slate-400">
                   <tr>
                     <th scope="col" className="px-4 py-2">
                       Batter
@@ -136,7 +136,7 @@ export function InningsScorecardTables({
 
             <div className="overflow-x-auto border-t border-slate-200 dark:border-slate-800">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">
+                <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700/55 dark:bg-[#141d2d] dark:text-slate-400">
                   <tr>
                     <th scope="col" className="px-4 py-2">
                       Bowler
@@ -213,6 +213,28 @@ export function InningsScorecardTables({
   );
 }
 
+function buildScorecardHighlights(inn: InningsCard | undefined): string[] {
+  if (!inn) return [];
+  const items: string[] = [
+    `Posted ${inn.totalRuns}/${inn.wickets} in ${inn.overs} overs at a run rate of ${inn.runRate.toFixed(2)} (${inn.extras} extras).`,
+  ];
+  const topBatter = [...inn.battingCard].sort((a, b) => b.runs - a.runs)[0];
+  if (topBatter && topBatter.balls > 0) {
+    items.push(
+      `Top scorer: ${topBatter.name} made ${topBatter.runs} off ${topBatter.balls} balls (${topBatter.fours}x4, ${topBatter.sixes}x6).`,
+    );
+  }
+  const topBowler = [...inn.bowlingCard].sort(
+    (a, b) => b.wickets - a.wickets || a.runsConceded - b.runsConceded,
+  )[0];
+  if (topBowler) {
+    items.push(
+      `Best bowling: ${topBowler.name} returned ${topBowler.wickets}/${topBowler.runsConceded} in ${topBowler.overs} overs (Econ ${topBowler.economy.toFixed(2)}).`,
+    );
+  }
+  return items;
+}
+
 export function MatchSummaryPanel({
   innings,
   summaries,
@@ -222,57 +244,63 @@ export function MatchSummaryPanel({
 }: MatchSummaryPanelProps) {
   return (
     <div className="space-y-6">
-      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/60 dark:bg-[#182233]/95">
         <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
           <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          AI Innings Highlights
+          Innings Highlights &amp; Recap
         </h2>
 
         {summaries.length === 0 ? (
-          <p className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
-            Three key highlights will appear automatically as soon as an innings concludes.
+          <p className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 dark:border-slate-700/55 dark:bg-[#121b28] dark:text-slate-400">
+            Three key highlights appear automatically as soon as an innings concludes.
           </p>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
-            {summaries.map((sum) => (
-              <article
-                key={sum.id}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/80"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Innings {sum.inningsNumber} Summary
-                  </h3>
-                  {sum.status === 'generated' ? (
-                    <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                      AI Grounded
-                    </span>
-                  ) : sum.status === 'pending' ? (
-                    <span className="inline-flex items-center gap-1 rounded bg-slate-200 px-2 py-0.5 text-[10px] text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                      <Clock className="h-3 w-3" aria-hidden="true" />
-                      Generating
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-800 dark:text-amber-300">
-                      <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                      {sum.status === 'unavailable_quota' ? 'Quota Exhausted' : 'Unavailable'}
-                    </span>
-                  )}
-                </div>
+            {summaries.map((sum) => {
+              const matchingInnings = innings.find((i) => i.inningsNumber === sum.inningsNumber);
+              const fallbackHighlights = buildScorecardHighlights(matchingInnings);
+              const displayHighlights =
+                sum.highlights && sum.highlights.length > 0 ? sum.highlights : fallbackHighlights;
 
-                {sum.highlights && sum.highlights.length > 0 ? (
-                  <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700 sm:text-sm dark:text-slate-200">
-                    {sum.highlights.map((highlight, idx) => (
-                      <li key={idx}>{highlight}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                    Summary highlights are not available for this innings.
-                  </p>
-                )}
-              </article>
-            ))}
+              return (
+                <article
+                  key={sum.id}
+                  className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700/55 dark:bg-[#121b28]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      Innings {sum.inningsNumber} Summary
+                    </h3>
+                    {sum.status === 'generated' ? (
+                      <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                        AI Summary
+                      </span>
+                    ) : sum.status === 'pending' ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-slate-200 px-2 py-0.5 text-[10px] text-slate-700 dark:bg-[#233147] dark:text-slate-300">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        Generating
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-800 dark:text-sky-300">
+                        Scorecard Recap
+                      </span>
+                    )}
+                  </div>
+
+                  {displayHighlights.length > 0 ? (
+                    <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700 sm:text-sm dark:text-slate-200">
+                      {displayHighlights.map((highlight, idx) => (
+                        <li key={idx}>{highlight}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                      Summary highlights are being prepared from match statistics.
+                    </p>
+                  )}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

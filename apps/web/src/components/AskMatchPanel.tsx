@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import {
-  AlertTriangle,
-  Bot,
-  HelpCircle,
-  MessageSquarePlus,
-  Send,
-  ShieldCheck,
-  Trash2,
-} from 'lucide-react';
+import { Bot, HelpCircle, MessageSquarePlus, Send, ShieldCheck, Trash2 } from 'lucide-react';
 import type { AiConversationDto, AskResponseDto } from '@krikbuzz/shared';
 import { api, ApiError } from '../lib/api';
 
@@ -160,7 +152,7 @@ export function AskMatchPanel({
   return (
     <section
       aria-label="Ask the Match AI Q&A"
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900"
+      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/60 dark:bg-[#182233]/95"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -202,7 +194,7 @@ export function AskMatchPanel({
       </div>
 
       {!token ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700/60 dark:bg-[#121b28]">
           <p className="text-sm text-slate-600 dark:text-slate-300">
             Sign in to ask grounded questions and keep conversation history for this match.
           </p>
@@ -266,7 +258,7 @@ export function AskMatchPanel({
                   ? 'Ask the Match requires network connectivity'
                   : 'e.g., Who is the top scorer?'
               }
-              className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:outline-none disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
+              className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:outline-none disabled:opacity-50 dark:border-slate-700/70 dark:bg-[#121b28] dark:text-white dark:placeholder-slate-400"
             />
             <button
               type="submit"
@@ -316,7 +308,7 @@ export function AskMatchPanel({
       )}
 
       {entries.length === 0 && streamingText === null ? (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-center text-xs text-slate-500 dark:border-slate-700/60 dark:bg-[#121b28] dark:text-slate-400">
           Pick a suggested question above or ask anything about runs, wickets, batters, overs, or
           deliveries.
         </div>
@@ -325,16 +317,15 @@ export function AskMatchPanel({
           {entries.map((entry) => (
             <article
               key={entry.id}
-              className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/80"
+              className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700/60 dark:bg-[#121b28]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
                   Q: {entry.question}
                 </p>
                 {entry.response.status === 'unavailable_quota' ? (
-                  <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
-                    <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                    Quota Exhausted
+                  <span className="inline-flex items-center gap-1 rounded bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-800 dark:text-sky-300">
+                    Daily Cap Reached
                   </span>
                 ) : entry.response.refused ? (
                   <span className="inline-flex items-center gap-1 rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">

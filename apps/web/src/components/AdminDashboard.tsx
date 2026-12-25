@@ -98,7 +98,7 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
   if (!token || !user || user.role !== 'admin') {
     return (
       <main className="mx-auto max-w-2xl px-4 py-12">
-        <div className="rounded-2xl border border-rose-500/40 bg-white p-6 text-center shadow-sm dark:bg-slate-900">
+        <div className="rounded-2xl border border-rose-500/40 bg-white p-6 text-center shadow-sm dark:bg-[#182233]/95">
           <ShieldAlert className="mx-auto h-10 w-10 text-rose-500" aria-hidden="true" />
           <h1 className="mt-3 text-xl font-bold text-slate-900 dark:text-white">
             Admin Access Required
@@ -212,7 +212,7 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
 
       {status && (
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
             <p className="text-xs text-slate-500 dark:text-slate-400">Active AI Provider</p>
             <p className="mt-1 flex items-center gap-2 text-lg font-extrabold uppercase text-slate-900 dark:text-white">
               <Cpu className="h-4 w-4 text-emerald-500" aria-hidden="true" />
@@ -223,7 +223,7 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
             <p className="text-xs text-slate-500 dark:text-slate-400">WebSocket Clients</p>
             <p className="tabular-nums mt-1 flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
               <Activity className="h-4 w-4 text-sky-500" aria-hidden="true" />
@@ -234,7 +234,7 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
             <p className="text-xs text-slate-500 dark:text-slate-400">Commentary Budget</p>
             <p className="tabular-nums mt-1 text-lg font-extrabold text-slate-900 dark:text-white">
               {status.aiQuota.commentary.used} / {status.aiQuota.commentary.limit}
@@ -244,7 +244,7 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
             <p className="text-xs text-slate-500 dark:text-slate-400">Interactive Ask/Mod Budget</p>
             <p className="tabular-nums mt-1 text-lg font-extrabold text-slate-900 dark:text-white">
               {status.aiQuota.interactive.used} / {status.aiQuota.interactive.limit}
@@ -257,7 +257,7 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
             <Play className="h-4 w-4 text-emerald-500" aria-hidden="true" />
             Manual Ball Simulator
@@ -306,7 +306,7 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
           )}
         </section>
 
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
             <PlusCircle className="h-4 w-4 text-sky-500" aria-hidden="true" />
             Create Multi-Format Match
@@ -460,8 +460,8 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
         </section>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
+        <div className="border-b border-slate-200 px-5 py-3.5 dark:border-slate-700/55">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
             <Shield className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             Security Audit Events
@@ -470,7 +470,7 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
+            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-700/55 dark:bg-[#121b28] dark:text-slate-400">
               <tr>
                 <th className="px-4 py-2.5">Event</th>
                 <th className="px-4 py-2.5">IP Address</th>
@@ -508,8 +508,8 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
+        <div className="border-b border-slate-200 px-5 py-3.5 dark:border-slate-700/55">
           <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
             Recent Moderation Audit Records
           </h2>
@@ -517,7 +517,7 @@ export function AdminDashboard({ token, user, onNavigate }: AdminDashboardProps)
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
+            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-700/55 dark:bg-[#121b28] dark:text-slate-400">
               <tr>
                 <th scope="col" className="px-4 py-2.5">
                   Match

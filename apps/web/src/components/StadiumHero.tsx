@@ -56,7 +56,7 @@ export function StadiumHero({
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
       aria-label="Krikbuzz Live Stadium Showcase"
-      className="relative overflow-hidden rounded-2xl border border-emerald-900/40 bg-gradient-to-br from-[#081b16] via-[#0b1f27] to-[#0e1526] p-6 text-white shadow-xl sm:p-8"
+      className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-[#132c30] via-[#17263c] to-[#121c2e] p-6 text-white shadow-xl shadow-slate-950/20 sm:p-8"
     >
       <div
         aria-hidden="true"
@@ -154,23 +154,23 @@ export function StadiumHero({
         </div>
 
         {/* Live overview summary card */}
-        <div className="rounded-xl border border-white/15 bg-black/35 p-4 lg:col-span-4">
+        <div className="rounded-xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-sm lg:col-span-4">
           <div className="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
             <span className="text-emerald-300">Match Overview</span>
             <span className="text-slate-300">Live Engine</span>
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2.5">
-            <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
-              <span className="block text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <div className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2.5">
+              <span className="block text-[10px] font-bold tracking-wider text-slate-300 uppercase">
                 Custom Live Fixtures
               </span>
               <span className="tabular-nums mt-0.5 block text-xl font-black text-white">
                 {liveNonDemoCount}
               </span>
             </div>
-            <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
-              <span className="block text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <div className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2.5">
+              <span className="block text-[10px] font-bold tracking-wider text-slate-300 uppercase">
                 Demo Engine
               </span>
               <span className="tabular-nums mt-0.5 block text-sm font-extrabold text-emerald-300">

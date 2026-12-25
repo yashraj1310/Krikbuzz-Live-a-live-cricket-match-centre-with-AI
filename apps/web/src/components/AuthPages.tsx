@@ -143,14 +143,14 @@ export function AuthPage({
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-76px)] max-w-6xl items-center justify-center px-4 py-6 sm:py-10">
-      <div className="grid w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl lg:grid-cols-12 dark:border-slate-800 dark:bg-[#0c1424]">
+      <div className="grid w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl lg:grid-cols-12 dark:border-slate-700/60 dark:bg-[#182233]">
         {/* Left Atmospheric Cricket Showcase Panel */}
         <section
           ref={containerRef}
           onMouseMove={onMouseMove}
           onMouseLeave={onMouseLeave}
           aria-label="Krikbuzz Stadium Platform Overview"
-          className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#071a15] via-[#0b2621] to-[#08121f] p-6 text-white sm:p-8 lg:col-span-6 lg:min-h-[580px]"
+          className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#132c30] via-[#16273c] to-[#121c2e] p-6 text-white sm:p-8 lg:col-span-6 lg:min-h-[580px]"
         >
           <div
             aria-hidden="true"
@@ -348,7 +348,7 @@ export function AuthPage({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Rohit Sharma"
-                      className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pr-3 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-emerald-400"
+                      className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pr-3 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-slate-700/70 dark:bg-[#121b28] dark:text-white dark:placeholder:text-slate-400 dark:focus:border-emerald-400 dark:focus:bg-[#141f2f]"
                     />
                   </div>
                 </div>
@@ -444,7 +444,7 @@ export function AuthPage({
             {googleEnabled ? (
               <a
                 href="/api/auth/google"
-                className="flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-800 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-800 transition hover:bg-slate-50 dark:border-slate-700/70 dark:bg-[#1b273b] dark:text-slate-100 dark:hover:bg-[#233149]"
               >
                 <GoogleEmblem />
                 <span>Continue with Google</span>
@@ -454,7 +454,7 @@ export function AuthPage({
                 type="button"
                 disabled
                 title="Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env to enable Google Sign-In"
-                className="flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400"
+                className="flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-500 dark:border-slate-700/60 dark:bg-[#121b28] dark:text-slate-400"
               >
                 <GoogleEmblem />
                 <span>Google Sign-In (Awaiting OAuth Keys)</span>

@@ -225,13 +225,13 @@ export function PlayerProfilePage({
 
       {/* Stat Cards & Recent Form SVG Visualization */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7 dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7 dark:border-slate-700/60 dark:bg-[#182233]/95">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
               <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               Career Match Summary
             </h2>
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-950">
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700/60 dark:bg-[#121b28]">
               {(['batting', 'bowling'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -263,7 +263,7 @@ export function PlayerProfilePage({
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/70"
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700/55 dark:bg-[#121b28]"
                 >
                   <span className="block text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {stat.label}
@@ -286,7 +286,7 @@ export function PlayerProfilePage({
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/70"
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700/55 dark:bg-[#121b28]"
                 >
                   <span className="block text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {stat.label}
@@ -323,19 +323,19 @@ export function PlayerProfilePage({
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5 dark:border-slate-700/60 dark:bg-[#182233]/95">
           <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
             <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             Recent Form (Last {player.recentInnings.length} Innings)
           </h2>
 
           {player.recentInnings.length === 0 ? (
-            <div className="mt-4 flex h-44 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+            <div className="mt-4 flex h-44 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-500 dark:border-slate-700/55 dark:bg-[#121b28] dark:text-slate-400">
               No recent innings recorded yet.
             </div>
           ) : (
             <>
-              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/70">
+              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700/55 dark:bg-[#121b28]">
                 <svg
                   role="img"
                   aria-label={`Runs scored across last ${player.recentInnings.length} innings`}
@@ -390,7 +390,7 @@ export function PlayerProfilePage({
                     key={`${inn.matchId}-${inn.cycleNumber}-${inn.inningsNumber}`}
                     type="button"
                     onClick={() => onOpenMatch(inn.matchId)}
-                    className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs transition hover:border-emerald-500/50 dark:border-slate-800 dark:bg-slate-950/70"
+                    className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs transition hover:border-emerald-500/50 dark:border-slate-700/55 dark:bg-[#121b28]"
                   >
                     <div>
                       <p className="font-bold text-slate-900 dark:text-white">

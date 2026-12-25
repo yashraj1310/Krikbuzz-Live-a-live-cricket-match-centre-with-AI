@@ -252,7 +252,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700/60 dark:bg-[#182233]/95">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
@@ -281,7 +281,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
             <div
               role="group"
               aria-label="Comparison scope"
-              className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-950"
+              className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-700/60 dark:bg-[#121b28]"
             >
               <button
                 type="button"
@@ -314,7 +314,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
                 aria-label="Filter comparison by match format"
                 value={selectedFormat}
                 onChange={(e) => setSelectedFormat(e.target.value as MatchFormat | '')}
-                className="min-h-[36px] rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                className="min-h-[36px] rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 dark:border-slate-700/70 dark:bg-[#121b28] dark:text-slate-200"
               >
                 <option value="">All Formats</option>
                 {MATCH_FORMATS.map((f) => (
@@ -328,7 +328,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
                 aria-label="Select match for comparison"
                 value={selectedMatchId}
                 onChange={(e) => setSelectedMatchId(e.target.value)}
-                className="min-h-[36px] max-w-xs rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                className="min-h-[36px] max-w-xs rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 dark:border-slate-700/70 dark:bg-[#121b28] dark:text-slate-200"
               >
                 {matches.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -347,7 +347,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
             <div
               role="group"
               aria-label="Metric focus filter"
-              className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-950"
+              className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-700/60 dark:bg-[#121b28]"
             >
               {(
                 [
@@ -389,7 +389,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
                 id={`compare-slot-${slotIdx}`}
                 value={selectedIds[slotIdx] ?? ''}
                 onChange={(e) => setSlot(slotIdx, e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="mt-1 min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900 dark:border-slate-700/70 dark:bg-[#121b28] dark:text-white"
               >
                 {slotIdx >= 2 && <option value="">— None —</option>}
                 {directory.map((p) => (
@@ -429,7 +429,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
           {/* Scope Provenance Notice */}
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-slate-700/60 dark:bg-[#182233]/95 dark:text-slate-300"
           >
             <span>
               {scope === 'match' && comparison?.matchScope
@@ -444,7 +444,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
 
           {/* Visual SVG Head-to-Head Chart + Spotlight Cards */}
           <section className="grid gap-4 lg:grid-cols-12">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5 dark:border-slate-700/60 dark:bg-[#182233]/95">
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
                 <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 {chartMetric.title}
@@ -497,7 +497,7 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
                   key={p.id}
                   type="button"
                   onClick={() => onOpenPlayer(p.id)}
-                  className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-500/60 dark:border-slate-800 dark:bg-slate-900"
+                  className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-500/60 dark:border-slate-700/60 dark:bg-[#182233]/95 dark:hover:border-emerald-400/50"
                 >
                   <PlayerVisual
                     name={p.name}
@@ -534,10 +534,10 @@ export function PlayerComparePage({ initialIds, onOpenPlayer }: PlayerComparePag
           </section>
 
           {/* Detailed Matrix Table */}
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/70">
+                <thead className="border-b border-slate-200 bg-slate-50 dark:border-slate-700/55 dark:bg-[#121b28]">
                   <tr>
                     <th className="px-4 py-3.5 text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
                       Metric

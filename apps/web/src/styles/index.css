@@ -20,6 +20,26 @@
   font-variant-numeric: tabular-nums;
 }
 
+.kb-app-shell {
+  background-color: #f3f6f8;
+  background-image: radial-gradient(
+    ellipse 85% 40% at 50% -12%,
+    rgba(16, 185, 129, 0.08),
+    rgba(14, 165, 233, 0.04) 48%,
+    transparent 74%
+  );
+}
+
+.dark .kb-app-shell {
+  background-color: #111824;
+  background-image: radial-gradient(
+    ellipse 85% 42% at 50% -10%,
+    rgba(16, 185, 129, 0.1),
+    rgba(56, 189, 248, 0.045) 45%,
+    transparent 75%
+  );
+}
+
 .kb-spotlight-overlay {
   background: radial-gradient(
     520px circle at var(--kb-spot-x, 50%) var(--kb-spot-y, 35%),
@@ -40,16 +60,14 @@
 @keyframes kb-fade-up {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .kb-animate-in {
-  animation: kb-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: kb-fade-up 180ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

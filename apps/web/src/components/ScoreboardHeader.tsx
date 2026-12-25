@@ -61,31 +61,35 @@ export function ScoreboardHeader({
   return (
     <section
       aria-label="Live scoreboard"
-      className="rounded-2xl border border-slate-800/80 bg-gradient-to-br from-[#0a231e] via-[#0d172a] to-[#0a101e] p-5 text-white shadow-xl sm:p-6"
+      className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-[#132c30] via-[#17253a] to-[#121b2c] p-5 text-white shadow-xl shadow-slate-950/20 sm:p-6"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-emerald-400/10 blur-3xl"
+      />
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-100">
+          <span className="rounded-md border border-white/10 bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-100">
             {match.format} • {match.oversPerInnings} Overs
           </span>
           {match.isContinuousDemo ? (
-            <span className="rounded-md bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold uppercase text-amber-200">
+            <span className="rounded-md border border-amber-400/25 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold uppercase text-amber-200">
               Simulated Demo • Cycle #{match.cycleNumber}
             </span>
           ) : (
-            <span className="rounded-md bg-sky-500/20 px-2.5 py-1 text-[11px] font-bold uppercase text-sky-200">
+            <span className="rounded-md border border-sky-400/25 bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold uppercase text-sky-200">
               Custom Fixture
             </span>
           )}
-          <span className="tabular-nums rounded-md bg-black/35 px-2.5 py-1 font-mono text-[11px] text-slate-300">
+          <span className="tabular-nums min-w-[84px] rounded-md border border-white/10 bg-white/[0.06] px-2.5 py-1 text-center font-mono text-[11px] text-slate-200">
             seq:{lastSeq}
           </span>
           {lastSyncedAt && (
-            <span className="tabular-nums rounded-md bg-black/30 px-2.5 py-1 text-[11px] text-slate-300">
+            <span className="tabular-nums min-w-[128px] rounded-md border border-white/10 bg-white/[0.06] px-2.5 py-1 text-center text-[11px] text-slate-200">
               Updated {new Date(lastSyncedAt).toLocaleTimeString()}
             </span>
           )}
@@ -95,8 +99,8 @@ export function ScoreboardHeader({
           {pushSlot}
 
           {connectionState === 'live' && !isCachedOffline ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/50">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/45">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
               <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
               LIVE
             </span>
@@ -145,8 +149,8 @@ export function ScoreboardHeader({
 
         {sb && (
           <div className="flex flex-wrap gap-2.5 text-xs sm:justify-end sm:text-sm">
-            <div className="rounded-lg border border-white/10 bg-black/30 px-3.5 py-2">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="min-w-[74px] rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2 text-center backdrop-blur-sm">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-300">
                 CRR
               </span>
               <span className="tabular-nums font-extrabold text-white">
@@ -155,8 +159,8 @@ export function ScoreboardHeader({
             </div>
 
             {match.targetRuns !== null && (
-              <div className="rounded-lg border border-white/10 bg-black/30 px-3.5 py-2">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="min-w-[74px] rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2 text-center backdrop-blur-sm">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-300">
                   Target
                 </span>
                 <span className="tabular-nums font-extrabold text-amber-300">
@@ -166,8 +170,8 @@ export function ScoreboardHeader({
             )}
 
             {sb.requiredRunRate !== null && (
-              <div className="rounded-lg border border-white/10 bg-black/30 px-3.5 py-2">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="min-w-[74px] rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2 text-center backdrop-blur-sm">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-300">
                   RRR
                 </span>
                 <span className="tabular-nums font-extrabold text-emerald-300">
@@ -210,7 +214,7 @@ export function ScoreboardHeader({
                 <span
                   key={ball.seq}
                   title={`Ball ${ball.overs} (seq ${ball.seq})`}
-                  className={`tabular-nums inline-flex h-7 min-w-[28px] items-center justify-center rounded-lg border px-1.5 text-xs font-bold ${getBallChipStyle(ball)}`}
+                  className={`tabular-nums inline-flex h-7 w-9 shrink-0 items-center justify-center rounded-lg border text-xs font-bold ${getBallChipStyle(ball)}`}
                 >
                   {getBallChipLabel(ball)}
                 </span>

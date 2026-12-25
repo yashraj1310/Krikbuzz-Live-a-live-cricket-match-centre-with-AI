@@ -24,7 +24,7 @@ export function LeaderboardPanel({
 
   if (leaderboard.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900/70">
+      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-700/60 dark:bg-[#182233]/95">
         <Trophy className="mx-auto h-7 w-7 text-slate-400" aria-hidden="true" />
         <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
           No leaderboard scores yet
@@ -39,9 +39,9 @@ export function LeaderboardPanel({
   return (
     <section
       aria-label="Prediction leaderboard"
-      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95"
     >
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-slate-800">
+      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-slate-700/55">
         <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
           <Trophy className="h-4 w-4 text-amber-500" aria-hidden="true" />
           Live Prediction Leaderboard
@@ -53,7 +53,7 @@ export function LeaderboardPanel({
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs sm:text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
+          <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-700/55 dark:bg-[#121b28] dark:text-slate-400">
             <tr>
               <th scope="col" className="px-4 py-2.5">
                 Rank

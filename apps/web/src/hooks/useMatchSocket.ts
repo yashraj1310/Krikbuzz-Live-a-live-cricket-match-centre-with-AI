@@ -232,7 +232,6 @@ export function useMatchRealtime(matchId: string): UseMatchRealtimeResult {
                       wickets: frame.wickets,
                       overs: frame.overs,
                       runRate: frame.runRate,
-                      strikerName: frame.batterName,
                       bowlerName: frame.bowlerName,
                     }
                   : currentSb,

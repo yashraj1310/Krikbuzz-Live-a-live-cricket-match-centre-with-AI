@@ -86,9 +86,9 @@ export function ChatPanel({
   return (
     <section
       aria-label="Live fan chat"
-      className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700/55">
         <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
           <MessageSquare
             className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
@@ -119,7 +119,7 @@ export function ChatPanel({
                 className={`rounded-xl border px-3 py-2 ${
                   isMine
                     ? 'border-emerald-500/40 bg-emerald-500/10'
-                    : 'border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/80'
+                    : 'border-slate-200 bg-slate-50 dark:border-slate-700/55 dark:bg-[#121b28]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -151,7 +151,7 @@ export function ChatPanel({
         <div ref={listEndRef} />
       </div>
 
-      <div className="border-t border-slate-200 p-3.5 dark:border-slate-800">
+      <div className="border-t border-slate-200 p-3.5 dark:border-slate-700/55">
         {error && (
           <div
             role="alert"
@@ -176,7 +176,7 @@ export function ChatPanel({
         )}
 
         {!token ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950/70">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-700/60 dark:bg-[#121b28]">
             <span className="text-xs text-slate-600 dark:text-slate-300">
               Log in to join the match chat.
             </span>
@@ -208,7 +208,7 @@ export function ChatPanel({
                       ? `Rate limit active (${cooldownSeconds}s)...`
                       : 'Cheer on your team...'
                 }
-                className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:outline-none disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
+                className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:outline-none disabled:opacity-50 dark:border-slate-700/70 dark:bg-[#121b28] dark:text-white dark:placeholder-slate-400"
               />
               <button
                 type="submit"

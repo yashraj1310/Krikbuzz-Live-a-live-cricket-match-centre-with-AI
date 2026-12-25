@@ -217,7 +217,7 @@ export function MatchCentrePage({
         <button
           type="button"
           onClick={() => onNavigate('/')}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-bold text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-bold text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#1e2a3d] dark:hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           All Matches
@@ -226,7 +226,7 @@ export function MatchCentrePage({
         <button
           type="button"
           onClick={() => void refreshAll()}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700/60 dark:bg-[#182233] dark:text-slate-200 dark:hover:bg-[#202d42]"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           Sync Snapshot
@@ -260,7 +260,7 @@ export function MatchCentrePage({
           <div
             role="tablist"
             aria-label="Match centre sections"
-            className="flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            className="flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95"
           >
             {TABS.map((tab, index) => {
               const Icon = tab.icon;
@@ -282,7 +282,7 @@ export function MatchCentrePage({
                   className={`inline-flex min-h-[42px] flex-1 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition focus-visible:outline-2 focus-visible:outline-emerald-500 sm:text-sm ${
                     selected
                       ? 'bg-emerald-600 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#223047] dark:hover:text-white'
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -360,7 +360,7 @@ export function MatchCentrePage({
         {/* Match sidebar widgets */}
         <aside aria-label="Match snapshot sidebar" className="min-w-0 space-y-4 lg:col-span-4">
           {activeInningsCard && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
               <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
                 At the Crease
               </h2>
@@ -372,7 +372,7 @@ export function MatchCentrePage({
                       key={b.playerId}
                       type="button"
                       onClick={() => onNavigate(`/players/${b.playerId}`)}
-                      className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left transition hover:border-emerald-500/50 dark:border-slate-800 dark:bg-slate-950/70"
+                      className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left transition hover:border-emerald-500/50 dark:border-slate-700/55 dark:bg-[#121b28]"
                     >
                       <span className="font-bold text-slate-900 hover:underline dark:text-white">
                         {b.name}
@@ -390,7 +390,7 @@ export function MatchCentrePage({
                       key={bw.playerId}
                       type="button"
                       onClick={() => onNavigate(`/players/${bw.playerId}`)}
-                      className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left transition hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-950/70"
+                      className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left transition hover:border-sky-500/50 dark:border-slate-700/55 dark:bg-[#121b28]"
                     >
                       <span className="font-bold text-sky-700 hover:underline dark:text-sky-300">
                         {bw.name} (Bowl)
@@ -404,16 +404,20 @@ export function MatchCentrePage({
             </section>
           )}
 
-          {overEntries.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
-                <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                Over-by-Over Runs (Inn {match.currentInnings})
-              </h2>
+          <section className="min-h-[154px] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
+            <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
+              <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              Over-by-Over Runs (Inn {match.currentInnings})
+            </h2>
+            {overEntries.length === 0 ? (
+              <div className="mt-3 flex h-24 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-500 dark:border-slate-700/55 dark:bg-[#121b28] dark:text-slate-400">
+                Over bars appear as deliveries complete.
+              </div>
+            ) : (
               <svg
                 role="img"
                 aria-label="Runs scored per over"
-                viewBox={`0 0 ${Math.max(200, overEntries.length * 42)} 96`}
+                viewBox={`0 0 ${Math.max(220, overEntries.length * 42)} 96`}
                 className="mt-3 h-24 w-full"
               >
                 {overEntries.map(([overNum, runs], idx) => {
@@ -450,10 +454,10 @@ export function MatchCentrePage({
                   );
                 })}
               </svg>
-            </section>
-          )}
+            )}
+          </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
               Top Prediction Leaders
             </h2>
@@ -466,7 +470,7 @@ export function MatchCentrePage({
                 {leaderboard.slice(0, 3).map((row) => (
                   <div
                     key={row.userId}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-slate-950/70"
+                    className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-[#121b28]"
                   >
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
                       #{row.rank} {row.name}

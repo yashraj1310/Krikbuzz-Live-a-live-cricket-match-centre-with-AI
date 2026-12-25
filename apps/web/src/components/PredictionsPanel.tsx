@@ -139,7 +139,7 @@ export function PredictionsPanel({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/60 dark:bg-[#182233]/95">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
@@ -169,7 +169,7 @@ export function PredictionsPanel({
         </div>
 
         {!user ? (
-          <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-950/70">
+          <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center dark:border-slate-700/60 dark:bg-[#121b28]">
             <p className="text-sm text-slate-600 dark:text-slate-300">
               Sign in as a fan to lock over predictions and climb the live leaderboard.
             </p>
@@ -182,7 +182,7 @@ export function PredictionsPanel({
             </button>
           </div>
         ) : !target ? (
-          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500 dark:border-slate-700/60 dark:bg-[#121b28] dark:text-slate-300">
             No upcoming over is open for predictions right now. Predictions unlock cleanly for
             upcoming overs before their first ball is bowled.
           </div>
@@ -204,8 +204,8 @@ export function PredictionsPanel({
                     isSelected
                       ? 'border-emerald-500 bg-emerald-500/15 text-slate-900 shadow-sm dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-white'
                       : disabled
-                        ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-500'
-                        : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-emerald-500/60 hover:bg-emerald-50/40 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800/80'
+                        ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-700/55 dark:bg-[#121b28] dark:text-slate-500'
+                        : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-emerald-500/60 hover:bg-emerald-50/40 dark:border-slate-700/60 dark:bg-[#121b28] dark:text-slate-200 dark:hover:bg-[#1d293e]'
                   }`}
                 >
                   <span className="flex w-full items-center justify-between text-sm font-extrabold">
@@ -249,7 +249,7 @@ export function PredictionsPanel({
       </section>
 
       {user && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900/90">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/60 dark:bg-[#182233]/95">
           <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
             Your Predictions (Cycle #{match.cycleNumber})
           </h3>

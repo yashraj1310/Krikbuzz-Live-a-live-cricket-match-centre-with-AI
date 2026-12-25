@@ -49,7 +49,7 @@ export function AccountSecurityPage({
   if (!token || !user) {
     return (
       <main className="mx-auto max-w-xl px-4 py-12 text-center">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700/60 dark:bg-[#182233]/95">
           <Shield className="mx-auto h-8 w-8 text-emerald-500" />
           <h1 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">
             Sign in to view Account &amp; Security
@@ -129,7 +129,7 @@ export function AccountSecurityPage({
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:py-8">
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
         <h1 className="flex items-center gap-2 text-2xl font-black text-slate-900 dark:text-white">
           <Shield className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
           Account Security &amp; Privacy
@@ -139,14 +139,14 @@ export function AccountSecurityPage({
         </p>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700/55 dark:bg-[#121b28]">
             <span className="text-[11px] uppercase text-slate-500">Account</span>
             <p className="mt-1 truncate text-sm font-bold text-slate-900 dark:text-white">
               {user.email}
             </p>
             <p className="text-xs text-emerald-700 dark:text-emerald-400">Role: {user.role}</p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700/55 dark:bg-[#121b28]">
             <span className="text-[11px] uppercase text-slate-500">Sign-In Methods</span>
             <p className="mt-1 text-xs font-semibold text-slate-800 dark:text-slate-200">
               Password: {authMeta?.hasPassword ? 'Configured' : 'OAuth-only'}
@@ -155,7 +155,7 @@ export function AccountSecurityPage({
               Google OAuth: {authMeta?.googleLinked ? 'Linked' : 'Not linked'}
             </p>
           </div>
-          <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/70">
+          <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700/55 dark:bg-[#121b28]">
             <div>
               <span className="text-[11px] uppercase text-slate-500">Data Portability</span>
               <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">Download JSON copy</p>
@@ -190,7 +190,7 @@ export function AccountSecurityPage({
         </div>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700/60 dark:bg-[#182233]/95">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
             <Laptop className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -214,7 +214,7 @@ export function AccountSecurityPage({
             {sessions.map((sess) => (
               <div
                 key={sess.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs dark:border-slate-800 dark:bg-slate-950/70"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs dark:border-slate-700/55 dark:bg-[#121b28]"
               >
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">

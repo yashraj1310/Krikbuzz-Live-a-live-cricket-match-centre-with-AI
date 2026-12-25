@@ -32,8 +32,8 @@ const MatchCentrePage = lazy(() =>
 function RouteSkeletonFallback() {
   return (
     <main className="mx-auto max-w-6xl space-y-4 px-4 py-8">
-      <div className="h-44 animate-pulse rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
-      <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
+      <div className="h-44 rounded-3xl border border-slate-200 bg-white dark:border-slate-700/60 dark:bg-[#182233]" />
+      <div className="h-64 rounded-2xl border border-slate-200 bg-white dark:border-slate-700/60 dark:bg-[#182233]" />
     </main>
   );
 }
@@ -113,7 +113,7 @@ export function App() {
   const playerId = playerRoute?.[1] ? decodeURIComponent(playerRoute[1]) : null;
 
   return (
-    <div className="min-h-screen bg-[#f4f6f3] text-slate-900 transition-colors duration-200 dark:bg-[#070b14] dark:text-slate-100">
+    <div className="kb-app-shell min-h-screen text-slate-900 transition-colors duration-200 dark:text-slate-100">
       <Navbar
         user={user}
         currentPath={pathname}

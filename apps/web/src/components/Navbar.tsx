@@ -48,7 +48,7 @@ export function Navbar({
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/90 backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-[#080d19]/90">
+    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/90 backdrop-blur-md transition-colors dark:border-slate-700/55 dark:bg-[#141e2e]/92">
       <nav
         aria-label="Primary navigation"
         className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5"
@@ -116,7 +116,7 @@ export function Navbar({
             onClick={onToggleTheme}
             aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={resolvedTheme === 'dark' ? 'Light mode' : 'Dark mode'}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:border-slate-700/70 dark:bg-[#1b273b] dark:text-slate-200 dark:hover:bg-[#223149]"
           >
             {resolvedTheme === 'dark' ? (
               <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function Navbar({
                   className={`hidden min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition sm:inline-flex ${
                     currentPath === '/admin'
                       ? 'bg-amber-500/20 text-amber-800 ring-1 ring-amber-500/40 dark:text-amber-300'
-                      : 'border border-slate-200 bg-slate-50 text-amber-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300 dark:hover:bg-slate-800'
+                      : 'border border-slate-200 bg-slate-50 text-amber-700 hover:bg-slate-100 dark:border-slate-700/70 dark:bg-[#1b273b] dark:text-amber-300 dark:hover:bg-[#223149]'
                   }`}
                 >
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function Navbar({
                 className={`hidden min-h-[40px] items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition sm:inline-flex ${
                   currentPath === '/account'
                     ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+                    : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-700/70 dark:bg-[#1b273b] dark:text-slate-200 dark:hover:bg-[#223149]'
                 }`}
               >
                 <User
