@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Download,
   GitCompareArrows,
   LayoutGrid,
   LogOut,
@@ -15,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { PublicUser } from '@krikbuzz/shared';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 
 interface NavbarProps {
   user: PublicUser | null;
@@ -34,6 +36,12 @@ export function Navbar({
   onLogout,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { canInstall, isInstalled, promptInstall } = usePwaInstall();
+
+  const handleInstall = () => {
+    setMobileOpen(false);
+    void promptInstall();
+  };
 
   const go = (path: string) => {
     setMobileOpen(false);
@@ -111,6 +119,18 @@ export function Navbar({
         </div>
 
         <div className="flex items-center gap-2">
+          {canInstall && (
+            <button
+              type="button"
+              onClick={handleInstall}
+              aria-label="Install Krikbuzz Live app"
+              className="hidden min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-500/20 sm:inline-flex dark:text-emerald-300"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Install App</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onToggleTheme}
@@ -241,6 +261,23 @@ export function Navbar({
               <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
               Compare Players
             </button>
+
+            {canInstall ? (
+              <button
+                type="button"
+                onClick={handleInstall}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm font-bold text-emerald-700 dark:text-emerald-300"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Install Mobile App (PWA)
+              </button>
+            ) : !isInstalled ? (
+              <p className="rounded-lg bg-slate-100/80 px-3 py-2 text-xs text-slate-600 dark:bg-slate-900/70 dark:text-slate-400">
+                Mobile App (PWA): open browser menu →{' '}
+                <strong className="font-semibold">Install app</strong> /{' '}
+                <strong className="font-semibold">Add to Home Screen</strong>.
+              </p>
+            ) : null}
 
             {user ? (
               <>
