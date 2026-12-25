@@ -102,6 +102,7 @@ export class OutboxPublisher {
             SELECT id
             FROM outbox_events
             WHERE published_at IS NULL
+              AND created_at < NOW() - INTERVAL '5 seconds'
             ORDER BY id ASC
             LIMIT 50
             FOR UPDATE SKIP LOCKED

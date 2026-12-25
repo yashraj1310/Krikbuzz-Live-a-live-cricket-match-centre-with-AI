@@ -65,7 +65,7 @@ function mapHttpFailure(status: number, bodyText: string): AIProviderError {
 
 /**
  * Gemini adapter (Google AI Studio REST API).
- * Only invoked if AI_PROVIDER='gemini' and valid credentials/model are explicitly configured by owner.
+ * Active when AI_PROVIDER='gemini' with valid API key and model configuration.
  */
 export class GeminiAIProvider implements AIProvider {
   readonly name = 'gemini';
@@ -148,7 +148,7 @@ export class GeminiAIProvider implements AIProvider {
 
 /**
  * Groq adapter (OpenAI-compatible REST endpoint).
- * Only invoked if AI_PROVIDER='groq' and valid credentials/model are explicitly configured by owner.
+ * Active when AI_PROVIDER='groq' with valid API key and model configuration.
  */
 export class GroqAIProvider implements AIProvider {
   readonly name = 'groq';
