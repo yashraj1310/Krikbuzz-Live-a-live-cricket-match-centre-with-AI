@@ -2,6 +2,10 @@
 
 **Krikbuzz Live** is a full-stack TypeScript cricket match intelligence platform built for real-time sub-second delivery streaming, sequence-accurate WebSocket replay on reconnect, over predictions, AI-moderated live fan chat, PostgreSQL-grounded match Q&A, player analytics, and offline PWA scorecards.
 
+- **Live Deployment:** https://krikbuzz-live-web-64vy.onrender.com/
+- **Live Demo Match:** https://krikbuzz-live-web-64vy.onrender.com/match/demo
+- **Health Check:** https://krikbuzz-live-web-64vy.onrender.com/api/health
+
 ---
 
 ## Feature Status Matrix
