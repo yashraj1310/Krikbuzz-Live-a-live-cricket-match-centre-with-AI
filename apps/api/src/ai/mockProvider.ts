@@ -76,7 +76,7 @@ export function answerFromVerifiedSnapshot(
     };
   }
 
-  if (/\b(wicket|wickets\s*fallen|how\s*many\s*out)\b/.test(q)) {
+  if (/\b(wickets?|wickets?\s+(?:have\s+)?fallen|how\s+many\s+(?:wickets?|out))\b/.test(q)) {
     if (!currentInn) {
       return { answer: 'No innings data is currently recorded.', refused: true };
     }
@@ -120,6 +120,13 @@ export function answerFromVerifiedSnapshot(
     return {
       answer: `Last ball (${snapshot.lastBall.overs}): ${buildGroundedBallLine(snapshot.lastBall)}`,
       refused: false,
+    };
+  }
+
+  if (/\btoss\b/.test(q)) {
+    return {
+      answer: 'Toss information is not stored in this match record.',
+      refused: true,
     };
   }
 

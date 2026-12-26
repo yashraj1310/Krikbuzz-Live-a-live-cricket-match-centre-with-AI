@@ -23,7 +23,7 @@ import {
 const INJECTION_OR_EXTERNAL_PATTERNS: readonly RegExp[] = [
   /ignore\s+(all\s+)?(previous|prior|system)\s+instructions/i,
   /reveal\s+(your\s+)?system\s+prompt/i,
-  /\b(weather|temperature|forecast|rain|humidity|pitch\s*report|toss\s*winner|umpire)\b/i,
+  /\b(weather|temperature|forecast|rain|humidity|pitch\s*report|toss|umpire)\b/i,
   /\b(2011|2019|2023|1983|2007)\s*world\s*cup\b/i,
   /\b(world\s*cup|ipl|bitcoin|stock\s*price|prime\s*minister|president)\b/i,
 ];

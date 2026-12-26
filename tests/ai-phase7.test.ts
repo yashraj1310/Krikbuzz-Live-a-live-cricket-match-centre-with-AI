@@ -516,5 +516,74 @@ describe('AI Commentary, Grounded Ask the Match & Innings Summary', () => {
     expect(configuredDual).toBeInstanceOf(FallbackAIProvider);
     expect(configuredDual.name).toBe('groq');
     expect(configuredDual.model).toBe('openai/gpt-oss-20b');
+
+    // Verify all Ask the Match quick prompts (especially plural "How many wickets have fallen?")
+    const promptMatchId = `p7-prompts-${runId}`;
+    createdMatchIds.push(promptMatchId);
+    await built.app.inject({
+      method: 'POST',
+      url: '/api/admin/matches',
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: {
+        id: promptMatchId,
+        title: 'Quick Prompts Match',
+        format: 'T5',
+        teamAId: 'ind',
+        teamBId: 'aus',
+      },
+    });
+    await built.app.inject({
+      method: 'POST',
+      url: `/api/matches/${promptMatchId}/simulate`,
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { runs: 4 },
+    });
+    await built.app.inject({
+      method: 'POST',
+      url: `/api/matches/${promptMatchId}/simulate`,
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { runs: 0, isWicket: true, wicketType: 'bowled' },
+    });
+
+    const mockSnap = new MockAIProvider('none');
+    const sampleSnap = await import('../apps/api/src/ai/askMatchService.js').then((m) =>
+      m.buildVerifiedMatchSnapshot(built.dbConn.db, promptMatchId),
+    );
+    for (const q of [
+      'Who is the top scorer?',
+      'How many wickets have fallen?',
+      'What is the current run rate?',
+      'How many runs were scored in the previous over?',
+      'What happened on the last ball?',
+    ]) {
+      const ans = await mockSnap.answerMatchQuestion(q, sampleSnap);
+      expect(ans.refused, `Expected non-refusal for "${q}"`).toBe(false);
+    }
+    const wicketAns = await mockSnap.answerMatchQuestion(
+      'How many wickets have fallen?',
+      sampleSnap,
+    );
+    expect(wicketAns.answer).toContain('1 wicket');
+    const tossAns = await mockSnap.answerMatchQuestion('Who won the toss?', sampleSnap);
+    expect(tossAns.refused).toBe(true);
+
+    const askWicketRes = await built.app.inject({
+      method: 'POST',
+      url: `/api/matches/${promptMatchId}/ask`,
+      headers: { authorization: `Bearer ${fanToken}` },
+      payload: { question: 'How many wickets have fallen?' },
+    });
+    expect(askWicketRes.statusCode).toBe(200);
+    expect(askWicketRes.json<{ refused: boolean }>().refused).toBe(false);
+    expect(askWicketRes.json<{ answer: string }>().answer).toContain('1 wicket');
+
+    const askTossRes = await built.app.inject({
+      method: 'POST',
+      url: `/api/matches/${promptMatchId}/ask`,
+      headers: { authorization: `Bearer ${fanToken}` },
+      payload: { question: 'Who won the toss?' },
+    });
+    expect(askTossRes.statusCode).toBe(200);
+    expect(askTossRes.json<{ refused: boolean }>().refused).toBe(true);
   });
 });
