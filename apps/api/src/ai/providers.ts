@@ -54,8 +54,12 @@ function parseJsonStrict<T>(rawText: string, schema: z.ZodType<T>): T {
 
 function mapHttpFailure(status: number, bodyText: string): AIProviderError {
   if (status === 429) {
-    const isPerMinuteRate = /PerMinute|RequestsPerMinute|\bRPM\b/i.test(bodyText);
-    const isQuota = !isPerMinuteRate && /quota|daily|limit/i.test(bodyText);
+    const isPerMinuteOrTokenRate =
+      /PerMinute|RequestsPerMinute|\bRPM\b|\bTPM\b|tokens per minute|try again in \d/i.test(
+        bodyText,
+      );
+    const isQuota =
+      !isPerMinuteOrTokenRate && /quota|daily|limit|\bRPD\b|RequestsPerDay/i.test(bodyText);
     return new AIProviderError(
       isQuota ? 'quota_exhausted' : 'rate_limit',
       `Provider HTTP 429: ${bodyText.slice(0, 120)}`,
@@ -160,6 +164,7 @@ export class GroqAIProvider implements AIProvider {
   ) {}
 
   private async generateJson(systemInstruction: string, userPrompt: string): Promise<string> {
+    const isGptOss = this.model.toLowerCase().includes('gpt-oss');
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -169,6 +174,7 @@ export class GroqAIProvider implements AIProvider {
       body: JSON.stringify({
         model: this.model,
         temperature: 0.2,
+        ...(isGptOss ? { reasoning_effort: 'low' } : {}),
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: systemInstruction },
@@ -227,23 +233,146 @@ export class GroqAIProvider implements AIProvider {
   }
 }
 
-export function createAIProvider(env: AppEnv): AIProvider {
-  if (env.AI_PROVIDER === 'gemini') {
-    if (!env.GEMINI_API_KEY || !env.GEMINI_MODEL) {
-      throw new Error(
-        'AI_PROVIDER=gemini requires GEMINI_API_KEY and GEMINI_MODEL to be configured manually.',
-      );
+const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b';
+const DEFAULT_GEMINI_MODEL = 'gemini-helium';
+
+export interface FallbackAIProviderOptions {
+  quotaCooldownMs?: number;
+  rateCooldownMs?: number;
+}
+
+/**
+ * Automatically fails over across ordered AI providers when a primary provider
+ * hits quota exhaustion, rate limiting, or transient unavailability.
+ */
+export class FallbackAIProvider implements AIProvider {
+  private readonly providers: readonly AIProvider[];
+  private readonly quotaCooldownMs: number;
+  private readonly rateCooldownMs: number;
+  private readonly blockedUntil = new Map<number, number>();
+  private lastError: AIProviderError | null = null;
+  private activeIndex = 0;
+
+  constructor(providers: readonly AIProvider[], options: FallbackAIProviderOptions = {}) {
+    if (providers.length === 0) {
+      throw new Error('FallbackAIProvider requires at least one AI provider');
     }
-    return new GeminiAIProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL);
+    this.providers = providers;
+    this.quotaCooldownMs = options.quotaCooldownMs ?? 300_000;
+    this.rateCooldownMs = options.rateCooldownMs ?? 20_000;
+  }
+
+  get name(): string {
+    return (this.providers[this.activeIndex] ?? this.providers[0])!.name;
+  }
+
+  get model(): string {
+    return (this.providers[this.activeIndex] ?? this.providers[0])!.model;
+  }
+
+  private async runWithFailover<T>(invoke: (provider: AIProvider) => Promise<T>): Promise<T> {
+    const now = Date.now();
+    let lastErr: AIProviderError | null = null;
+
+    for (let i = 0; i < this.providers.length; i++) {
+      const provider = this.providers[i]!;
+      const retryAt = this.blockedUntil.get(i) ?? 0;
+      if (retryAt > now) {
+        continue;
+      }
+
+      try {
+        const result = await invoke(provider);
+        this.blockedUntil.delete(i);
+        this.activeIndex = i;
+        return result;
+      } catch (err) {
+        if (err instanceof AIProviderError) {
+          lastErr = err;
+          this.lastError = err;
+          const cooldown =
+            err.kind === 'quota_exhausted' ? this.quotaCooldownMs : this.rateCooldownMs;
+          if (cooldown > 0) {
+            this.blockedUntil.set(i, Date.now() + cooldown);
+          }
+          continue;
+        }
+        throw err instanceof Error ? err : new Error(String(err));
+      }
+    }
+
+    if (lastErr) {
+      throw lastErr;
+    }
+    throw (
+      this.lastError ??
+      new AIProviderError(
+        'quota_exhausted',
+        'All configured AI providers are temporarily in cooldown',
+      )
+    );
+  }
+
+  generateCommentaryBatch(balls: readonly BallFactContext[]): Promise<CommentaryLineItem[]> {
+    return this.runWithFailover((p) => p.generateCommentaryBatch(balls));
+  }
+
+  answerMatchQuestion(
+    question: string,
+    snapshot: VerifiedMatchSnapshot,
+  ): Promise<{ answer: string; refused: boolean }> {
+    return this.runWithFailover((p) => p.answerMatchQuestion(question, snapshot));
+  }
+
+  moderateChatMessage(text: string): Promise<{ blocked: boolean; reason?: string }> {
+    return this.runWithFailover((p) => p.moderateChatMessage(text));
+  }
+
+  generateInningsSummary(
+    stats: VerifiedInningsSnapshot,
+  ): Promise<{ highlights: [string, string, string] }> {
+    return this.runWithFailover((p) => p.generateInningsSummary(stats));
+  }
+}
+
+export function createAIProvider(env: AppEnv): AIProvider {
+  const hasGemini = env.GEMINI_API_KEY.trim().length > 0;
+  const hasGroq = env.GROQ_API_KEY.trim().length > 0;
+
+  if (env.AI_PROVIDER === 'gemini') {
+    if (!hasGemini) {
+      throw new Error('AI_PROVIDER=gemini requires GEMINI_API_KEY to be configured manually.');
+    }
+    const primary = new GeminiAIProvider(
+      env.GEMINI_API_KEY.trim(),
+      env.GEMINI_MODEL.trim() || DEFAULT_GEMINI_MODEL,
+    );
+    if (hasGroq) {
+      const secondary = new GroqAIProvider(
+        env.GROQ_API_KEY.trim(),
+        env.GROQ_MODEL.trim() || DEFAULT_GROQ_MODEL,
+      );
+      return new FallbackAIProvider([primary, secondary]);
+    }
+    return primary;
   }
 
   if (env.AI_PROVIDER === 'groq') {
-    if (!env.GROQ_API_KEY || !env.GROQ_MODEL) {
-      throw new Error(
-        'AI_PROVIDER=groq requires GROQ_API_KEY and GROQ_MODEL to be configured manually.',
-      );
+    if (!hasGroq) {
+      throw new Error('AI_PROVIDER=groq requires GROQ_API_KEY to be configured manually.');
     }
-    return new GroqAIProvider(env.GROQ_API_KEY, env.GROQ_MODEL);
+    const primary = new GroqAIProvider(
+      env.GROQ_API_KEY.trim(),
+      env.GROQ_MODEL.trim() || DEFAULT_GROQ_MODEL,
+    );
+    if (hasGemini) {
+      const secondary = new GeminiAIProvider(
+        env.GEMINI_API_KEY.trim(),
+        env.GEMINI_MODEL.trim() || DEFAULT_GEMINI_MODEL,
+      );
+      return new FallbackAIProvider([primary, secondary]);
+    }
+    return primary;
   }
 
   return new MockAIProvider('none');

@@ -5,6 +5,7 @@ import { buildApp, type BuiltApp } from '../apps/api/src/app.js';
 import { BallCommentaryWorker } from '../apps/api/src/ai/aiWorkers.js';
 import { validateAnswerGrounded } from '../apps/api/src/ai/askMatchService.js';
 import { MockAIProvider } from '../apps/api/src/ai/mockProvider.js';
+import { createAIProvider, FallbackAIProvider } from '../apps/api/src/ai/providers.js';
 import { AIQuotaManager } from '../apps/api/src/ai/quotaManager.js';
 import { runMigrations } from '../apps/api/src/db/migrate.js';
 import { ballCommentary, inningsSummaries, matches, users } from '../apps/api/src/db/schema.js';
@@ -467,5 +468,53 @@ describe('AI Commentary, Grounded Ask the Match & Innings Summary', () => {
 
     const status = await qManager.getStatus();
     expect(status.commentary.used).toBe(0);
+  });
+
+  it('fails over cleanly from exhausted primary provider to backup AI provider', async () => {
+    const primary = new MockAIProvider('quota_exhausted');
+    const secondary = new MockAIProvider('none');
+    const dual = new FallbackAIProvider([primary, secondary], {
+      quotaCooldownMs: 60_000,
+      rateCooldownMs: 5_000,
+    });
+
+    const lines = await dual.generateCommentaryBatch([
+      {
+        seq: 1,
+        innings: 1,
+        over: 1,
+        ballInOver: 1,
+        overs: '0.1',
+        batterName: 'R. Sharma',
+        bowlerName: 'M. Starc',
+        runsTotal: 4,
+        runsBatter: 4,
+        runsExtras: 0,
+        extraType: 'none',
+        isWicket: false,
+        wicketType: null,
+        scoreAfter: 4,
+        wicketsAfter: 0,
+        runRateAfter: 24,
+      },
+    ]);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.line).toContain('R. Sharma');
+    expect(dual.name).toBe('mock');
+
+    const mod = await dual.moderateChatMessage('Great shot!');
+    expect(mod.blocked).toBe(false);
+
+    const configuredDual = createAIProvider({
+      ...built.env,
+      AI_PROVIDER: 'groq',
+      GROQ_API_KEY: 'groq-unit-placeholder',
+      GROQ_MODEL: '',
+      GEMINI_API_KEY: 'gemini_test_placeholder',
+      GEMINI_MODEL: '',
+    });
+    expect(configuredDual).toBeInstanceOf(FallbackAIProvider);
+    expect(configuredDual.name).toBe('groq');
+    expect(configuredDual.model).toBe('openai/gpt-oss-20b');
   });
 });

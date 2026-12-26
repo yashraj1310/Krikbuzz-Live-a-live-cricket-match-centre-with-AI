@@ -261,7 +261,10 @@ export class BallCommentaryWorker {
         return await this.aiProvider.generateCommentaryBatch(contexts);
       } catch (err) {
         lastError = err;
-        if (err instanceof AIProviderError && err.kind === 'quota_exhausted') {
+        if (
+          err instanceof AIProviderError &&
+          (err.kind === 'quota_exhausted' || err.kind === 'rate_limit')
+        ) {
           throw err;
         }
         if (attempt === 0) {

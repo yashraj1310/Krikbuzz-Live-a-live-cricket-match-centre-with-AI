@@ -39,11 +39,11 @@ services:
       - key: AI_PROVIDER
         sync: false
       - key: AI_DAILY_COMMENTARY_CALL_LIMIT
-        value: '200'
+        value: '300'
       - key: AI_DAILY_INTERACTIVE_RESERVE
         value: '300'
       - key: AI_COMMENTARY_BATCH_SIZE
-        value: '5'
+        value: '6'
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
